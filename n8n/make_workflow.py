@@ -194,7 +194,7 @@ for n in nodes:
     pass
 
 wf = {'name': 'Matthias — cereri', 'nodes': nodes, 'connections': conns, 'active': False,
-      'settings': {'executionOrder': 'v1', 'timezone': 'Europe/Berlin', 'saveDataErrorExecution': 'all', 'saveDataSuccessExecution': 'all'},
+      'settings': {'executionOrder': 'v1', 'timezone': 'Europe/Berlin', 'saveDataErrorExecution': 'all', 'saveDataSuccessExecution': 'none', 'saveManualExecutions': False, 'saveExecutionProgress': False},
       'tags': [{'name': 'matthias'}], 'pinData': {}, 'meta': {'templateCredsSetupCompleted': False}}
 out = pathlib.Path(__file__).with_name('matthias-cereri.json')
 out.write_text(json.dumps(wf, ensure_ascii=False, indent=2), encoding='utf-8')

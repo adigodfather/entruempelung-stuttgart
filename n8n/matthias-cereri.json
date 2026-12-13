@@ -30,7 +30,7 @@
         "assignments": {
           "assignments": [
             {
-              "id": "24a3b42e-8338-4464-ac93-4fcf0169fff4",
+              "id": "3c9f6235-ccc9-414e-a361-7f8427f08c74",
               "name": "chatId",
               "value": "PUNE_AICI_CHAT_ID",
               "type": "string"
@@ -74,7 +74,7 @@
           },
           "conditions": [
             {
-              "id": "de7a219c-f990-4f28-b445-db0ea9ff26be",
+              "id": "95047567-c4ec-41d6-bcc1-5d6fb18a3ad3",
               "leftValue": "={{ $json.ok }}",
               "operator": {
                 "type": "boolean",
@@ -342,7 +342,7 @@
           },
           "conditions": [
             {
-              "id": "16ea0b4f-1c97-40dd-bb6c-cceae0d8df3b",
+              "id": "98382099-4bb0-4e82-9ee0-8526ea57f62e",
               "leftValue": "={{ $json.n }}",
               "operator": {
                 "type": "number",
@@ -493,7 +493,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "cb256892-c564-4bc2-8048-5790b4186408",
+                    "id": "0f0f264f-561f-4dd5-b3a1-72a8e612b74d",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -517,7 +517,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "4c80748e-f41d-4798-90b5-7ad845e3fc66",
+                    "id": "eaa2931a-bb59-4d55-afa6-ab101cbd36e0",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -541,7 +541,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "7bebacb6-6760-4594-8d72-a1b09aacce58",
+                    "id": "421b5db8-fb94-4b82-833d-20ca2508a92f",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -565,7 +565,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "6507368c-2fd6-4a0c-989d-f8edf1a1eeb6",
+                    "id": "6f13adb9-8c70-4b73-9917-ee1cd112ba49",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -589,7 +589,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "f38ab90a-89ef-4830-8b2f-0be239792f9a",
+                    "id": "3ab1f21c-db61-4ef5-984e-d3287241da1c",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -613,7 +613,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "26af881d-ad56-47e3-beca-f81153bff098",
+                    "id": "9aa47527-fc4c-41ad-95ec-1c61a7415f4a",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -637,7 +637,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "253cf5ea-76f1-464e-999c-2f1c48570d5c",
+                    "id": "1c15b349-3cf0-491d-8ad9-5d45c645851c",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -661,7 +661,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "ab9dda50-ce02-4de9-b64b-e6f7176d31dc",
+                    "id": "6b314294-f6d1-4984-88cc-ef18443dd309",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -685,7 +685,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "bb96e37c-93fb-439b-8547-d1fdc08de43b",
+                    "id": "8b6bd483-4db3-4583-9276-cf87ccb0ea72",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -1486,7 +1486,9 @@
     "executionOrder": "v1",
     "timezone": "Europe/Berlin",
     "saveDataErrorExecution": "all",
-    "saveDataSuccessExecution": "all"
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
   },
   "tags": [
     {
