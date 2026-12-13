@@ -5,6 +5,9 @@
   var svg = document.getElementById('scene');
   var hero = document.querySelector('.hero-a');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var LIGHT = document.documentElement.classList.contains('light');
+  var NIGHT = LIGHT ? ['#7d93b5', '#b3c3d8', '#ecd6bb'] : ['#070b16', '#152340', '#3a2f3a'];
+  var FAR0 = LIGHT ? ['#8fa2bf', '#9cafc9', '#a7b8cf'] : ['#1a2742', '#1f2e4b', '#22324f'];
 
   // Geometrie
   var FL = [860, 700, 500, 300];            // Keller, EG, OG, Dachboden (Fußbodenhöhe)
@@ -43,7 +46,7 @@
   el('rect', { x: -476, y: 300, width: 44, height: 34, rx: 6 }, tower);
   el('rect', { x: -457, y: 210, width: 6, height: 92 }, tower);
   el('circle', { cx: -454, cy: 206, r: 3, fill: '#ff5a4a' }, tower);
-  var town = el('g', { fill: '#1f2e4b' }, svg);
+  var town = el('g', { fill: FAR0[1] }, svg);
   [[-1100, 70, 90], [-1020, 50, 60], [-960, 80, 110], [-870, 60, 70], [-800, 90, 130], [-700, 70, 80], [-620, 60, 100], [-330, 60, 70], [-260, 90, 120], [-160, 70, 90], [-80, 60, 60], [160, 50, 60], [230, 70, 90], [1580, 80, 110], [1670, 60, 70], [1740, 90, 120]].forEach(function (b) {
     el('rect', { x: b[0], y: 700 - b[2], width: b[1], height: b[2] }, town);
     el('path', { d: 'M' + (b[0] - 4) + ' ' + (700 - b[2]) + ' l' + (b[1] / 2 + 4) + ' -24 l' + (b[1] / 2 + 4) + ' 24z' }, town);
@@ -60,11 +63,11 @@
   [-1250, -720, -40, 260, 1600, 1830].forEach(function (x, i) { tree(x, .9 + (i % 3) * .2); });
 
   // Boden: Erde mit Keller-Ausschnitt, Straße
-  el('rect', { x: -3000, y: 700, width: 7000, height: 2000, fill: '#141c2c' }, svg);
-  el('rect', { x: -3000, y: 700, width: 7000, height: 14, fill: '#2a3b2a' }, svg);
-  el('rect', { x: 1130, y: 700, width: 3000, height: 70, fill: '#1c2433' }, svg);
+  el('rect', { x: -3000, y: 700, width: 7000, height: 2000, fill: LIGHT ? '#8a7458' : '#141c2c' }, svg);
+  el('rect', { x: -3000, y: 700, width: 7000, height: 14, fill: LIGHT ? '#6f9a4f' : '#2a3b2a' }, svg);
+  el('rect', { x: 1130, y: 700, width: 3000, height: 70, fill: LIGHT ? '#5c6470' : '#1c2433' }, svg);
   for (i = 0; i < 12; i++) el('rect', { x: 1180 + i * 90, y: 732, width: 46, height: 5, fill: '#c9a24a', opacity: .35 }, svg);
-  var dirt = el('g', { fill: '#1a2335' }, svg);
+  var dirt = el('g', { fill: LIGHT ? '#76624a' : '#1a2335' }, svg);
   for (i = 0; i < 70; i++) el('circle', { cx: -1500 + Math.random() * 3600, cy: 780 + Math.random() * 400, r: Math.random() * 6 + 2 }, dirt);
 
   // Haus: Innenräume (schmutzig / sauber), Wände, Dach
@@ -273,14 +276,14 @@
   function render(t) {
     // Himmel: Dämmerung → Morgen
     var day = ease(seg(t, cleanEnd - 6, cleanEnd + 2));
-    sky[0].setAttribute('stop-color', mix('#070b16', '#5d86b8', day));
-    sky[1].setAttribute('stop-color', mix('#152340', '#a9c4de', day));
-    sky[2].setAttribute('stop-color', mix('#3a2f3a', '#f5d9a6', day));
-    stars.setAttribute('opacity', 1 - day);
+    sky[0].setAttribute('stop-color', mix(NIGHT[0], '#5d86b8', day));
+    sky[1].setAttribute('stop-color', mix(NIGHT[1], '#a9c4de', day));
+    sky[2].setAttribute('stop-color', mix(NIGHT[2], '#f5d9a6', day));
+    stars.setAttribute('opacity', LIGHT ? 0 : 1 - day);
     sun.setAttribute('cy', lerp(900, 420, day)); sun.setAttribute('opacity', day);
-    townWin.setAttribute('opacity', 1 - day);
-    far.setAttribute('fill', mix('#1a2742', '#6f86a6', day)); town.setAttribute('fill', mix('#1f2e4b', '#7d93b1', day));
-    tower.setAttribute('fill', mix('#22324f', '#8aa0bd', day));
+    townWin.setAttribute('opacity', LIGHT ? 0 : 1 - day);
+    far.setAttribute('fill', mix(FAR0[0], '#6f86a6', day)); town.setAttribute('fill', mix(FAR0[1], '#7d93b1', day));
+    tower.setAttribute('fill', mix(FAR0[2], '#8aa0bd', day));
     smoke.setAttribute('opacity', seg(t, cleanEnd, cleanEnd + 2) * .5);
     // Gegenstände
     puffs.innerHTML = '';

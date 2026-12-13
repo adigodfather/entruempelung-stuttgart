@@ -1,0 +1,104 @@
+/* Helle Variante (nur auf den Seiten unter /hell/ geladen) */
+:root{--lbg:#fbf8f2;--lsurf:#ffffff;--lalt:#f3ece0;--ltext:#1b2433;--lmuted:#5b6576;--lline:#e3d8c4;--lgold:#8f6d22}
+body{background:var(--lbg);color:var(--ltext)}
+a{color:var(--lgold)}a:hover{color:#6e5418}
+.hdr{background:rgba(255,255,255,.97);border-bottom:1px solid var(--lline);box-shadow:0 2px 14px rgba(27,36,51,.06)}
+.logo span:first-child{color:var(--ltext)}.logo span:last-child{color:var(--lgold)}
+.nav a{color:var(--ltext)}.nav a:hover{color:var(--lgold)}
+.lng>button{border-color:var(--lline);background:#fff}
+.lng>button svg path{stroke:var(--lgold)}
+.lngm{background:#fff;border-color:var(--lline);box-shadow:0 8px 24px rgba(27,36,51,.12)}
+.lngm a{color:var(--ltext)}.lngm a:hover{background:var(--lalt);color:var(--ltext)}
+.btn-line{color:var(--lgold);border-color:var(--gold)}
+.slogan{color:var(--lgold)}
+.lead,p.sub{color:var(--lmuted)}
+.bg2{background:var(--lalt)}
+h2.sec{color:var(--ltext)}
+
+/* Hero */
+.hero-a{background:#b3c3d8}
+.hero-a .copy{background:linear-gradient(90deg,rgba(251,248,242,.96) 0%,rgba(251,248,242,.82) 65%,rgba(251,248,242,0) 100%)}
+.hero-a h1{color:var(--ltext)}
+.hero-a .lead{color:#3c4656}
+.phase-row{background:rgba(255,255,255,.92);border-color:var(--gold);box-shadow:0 4px 16px rgba(27,36,51,.12)}
+.phase span{color:var(--lmuted)}
+.phase button{color:var(--lgold)}
+.phase-bar{background:rgba(143,109,34,.2)}
+@media (max-aspect-ratio:5/4){.hero-a .copy{background:linear-gradient(180deg,rgba(251,248,242,.97) 0%,rgba(251,248,242,.85) 70%,rgba(251,248,242,0) 100%)}}
+
+/* Kennzahlen */
+.facts{background:#fff;border-top:3px solid var(--gold);border-bottom:1px solid var(--lline)}
+.facts b{color:var(--lgold)}.facts span{color:var(--lmuted)}
+
+/* Arbeiten */
+.wk{background:#fff;border-color:var(--lline);color:var(--ltext);box-shadow:0 4px 18px rgba(27,36,51,.07)}
+.wk:hover{border-color:var(--gold)}
+.tag-b{background:rgba(27,36,51,.85);color:#fff}
+
+/* Leistungen */
+.services li{background:#fff;border-color:var(--lline);box-shadow:0 2px 10px rgba(27,36,51,.04)}
+.num{border-color:var(--gold);color:var(--lgold)}
+
+/* Gebiet + Karte */
+.listcol p{color:var(--lmuted)!important}
+.area h3{color:var(--lgold)}
+.chips li{background:#fff;border-color:var(--lline);color:var(--ltext)}
+.map-legend{color:var(--lmuted)}
+.map-svg path[fill="#16243d"]{fill:#e9e0cf}
+.map-svg path[stroke="#2c3e5e"]{stroke:#cbbd9f}
+.map-svg path[fill="#c9a24a"]{fill:#c9a24a;fill-opacity:.55}
+.map-svg path[stroke="#f2d58a"]{stroke:#a8822f}
+.map-svg ellipse{stroke:#8f6d22}
+.map-svg line{stroke:#8f6d22}
+.map-svg text[fill="#f3ebdd"],.map-svg circle[fill="#f3ebdd"]{fill:#1b2433}
+.map-svg text[fill="#9aa5b8"],.map-svg circle[fill="#9aa5b8"]{fill:#6a7486}
+.map-svg text[stroke="#0a1222"]{stroke:#fff}
+.map-svg text[fill="#ffffff"]{fill:#1b2433;stroke:#fff}
+
+/* Schritte */
+.steps p{color:var(--lmuted)}
+
+/* Footer bleibt dunkel */
+.ftr{color:var(--cream)}
+.ftr a{color:var(--gold2)}
+.ftr .logo span:first-child{color:var(--cream)}.ftr .logo span:last-child{color:var(--gold)}
+
+/* Mobile Leiste */
+.mbar{background:rgba(255,255,255,.97);border-top-color:var(--lline);box-shadow:0 -4px 16px rgba(27,36,51,.08)}
+
+/* Angebot */
+.bar li{border-top-color:#e2d8c6;color:#8c95a3}
+.bar li.done,.bar li.cur{color:var(--ltext)}
+.bar li.cur{background:#fff}
+.of-card{background:#fff;border-color:var(--lline);box-shadow:0 6px 26px rgba(27,36,51,.07)}
+.of-card .hint{color:var(--lmuted)}
+.type{background:var(--lbg);color:var(--ltext);border-color:var(--lline)}
+.type[aria-pressed=true],.type:hover{background:rgba(201,162,74,.14);border-color:var(--gold)}
+.chipset button,.flex-btn{color:var(--lgold)}
+.ex{background:var(--lbg);border-color:var(--lline)}
+.ex button{color:var(--lgold)}
+.ex .ex-inc{color:var(--ltext)}
+.fld{background:#fff;color:var(--ltext);border-color:#cfc3ad}
+.geo-btn{color:var(--lgold)}
+.geo-btn svg path,.geo-btn svg circle{stroke:var(--lgold)}
+.cal{background:var(--lbg);border-color:var(--lline)}
+.cal-h button{color:var(--lgold)}
+.cal-w span{color:#8c95a3}
+.cal-d button{background:#fff;color:var(--ltext);border-color:var(--lline)}
+.cal-d button:disabled{background:transparent;color:#c3c8d0;border-color:transparent}
+.drop b{color:var(--lgold)}.drop span,.drop input{color:var(--lmuted)}
+.consent{color:#3c4656}
+.of-err{color:#b3261e}
+.of-aside{background:#fff;border-color:var(--lline)}
+.of-aside h2{color:var(--lgold)}
+.sum div{border-bottom-color:var(--lline)}
+.sum dt{color:#8c95a3}
+.of-aside p{color:var(--lmuted)}
+.of-done{background:#fff;border-color:var(--gold)}
+.of-done p{color:var(--lmuted)}
+
+/* Rechtliches */
+.legal h2{color:var(--lgold)}
+.legal p,.legal li{color:#3c4656}
+.note{background:#fff;border-color:var(--gold);color:#3c4656}
+.ph{color:#6e5418;background:rgba(201,162,74,.18)}

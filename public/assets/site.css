@@ -288,3 +288,9 @@ section.pad{padding:72px 0}
 .facts.in li:nth-child(2){transition-delay:.12s}.facts.in li:nth-child(3){transition-delay:.24s}.facts.in li:nth-child(4){transition-delay:.36s}
 .facts b{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.facts li{opacity:1;transform:none;transition:none}}
+
+/* Umschalter Dunkel / Hell (zum Vergleichen) */
+.tbadge{position:fixed;z-index:80;left:12px;bottom:12px;display:flex;gap:4px;align-items:center;background:rgba(7,9,15,.92);border:1px solid #c9a24a;border-radius:999px;padding:5px 6px 5px 14px;font-size:13px;color:#f3ebdd;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.tbadge a{padding:6px 12px;border-radius:999px;text-decoration:none;color:#e6c877;font-weight:700}
+.tbadge a.on{background:#c9a24a;color:#0a1222}
+@media (max-width:760px){.tbadge{bottom:150px;left:8px;font-size:12px;padding:3px 4px 3px 10px}.tbadge a{padding:4px 9px}}

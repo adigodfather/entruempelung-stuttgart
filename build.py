@@ -38,6 +38,7 @@ PATHS = {
 LEGAL = {'imp': 'impressum/', 'ds': 'datenschutz/'}
 
 e = html.escape
+THEME = {'name': 'dark'}
 
 FLAGS = {
     'de': '<svg class="flag" viewBox="0 0 5 3" preserveAspectRatio="none" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#dd0000"/><rect y="2" width="5" height="1" fill="#ffce00"/></svg>',
@@ -114,18 +115,19 @@ def rel(page, target):
 def head(page, lang, title, desc, extra_css=''):
     p = rel(page, '')
     return f'''<!doctype html>
-<html lang="{lang}">
+<html lang="{lang}"{' class="light"' if THEME['name'] == 'light' else ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#07090f">
+<meta name="theme-color" content="{'#ffffff' if THEME['name'] == 'light' else '#07090f'}">
 <link rel="icon" href="{p}assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{p}assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{p}assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{p}assets/site.css">
+{('<link rel="stylesheet" href="' + p + 'assets/site-light.css">') if THEME['name'] == 'light' else ''}
 {('<style>' + extra_css + '</style>') if extra_css else ''}
 </head>
 <body>
@@ -362,9 +364,9 @@ def legal_page(kind):
     if kind == 'imp':
         title = 'Impressum'
         content = f'''<h1>Impressum</h1>
-<p class="note">Noch zu ergänzen: die markierten Felder (vollständiger Name des Inhabers, Steuernummer).</p>
+<p class="note">Noch zu ergänzen: die Steuernummer (beantragt).</p>
 <h2>Angaben gemäß § 5 DDG</h2>
-<p>{COMPANY}<br>Inhaber: {PH('Vor- und Nachname')}<br>{ADDR}<br>Deutschland</p>
+<p>{COMPANY}<br>Inhaber: Andrei Matei<br>{ADDR}<br>Deutschland</p>
 <h2>Kontakt</h2>
 <p>Telefon / WhatsApp: <a href="{TEL}">{PHONE}</a><br>E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
 <h2>Umsatzsteuer</h2>
@@ -372,7 +374,7 @@ def legal_page(kind):
 <h2>Gewerbe</h2>
 <p>Gewerbe angemeldet bei der Stadt Weinstadt.</p>
 <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
-<p>{PH('Vor- und Nachname')}, {ADDR1}</p>
+<p>Andrei Matei, {ADDR1}</p>
 <h2>Verbraucherstreitbeilegung</h2>
 <p>Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
 <h2>Haftung für Inhalte und Links</h2>
@@ -384,9 +386,9 @@ def legal_page(kind):
         content = f'''<h1>Datenschutzerklärung</h1>
 <p class="note">Entwurf: Die markierten Felder müssen ausgefüllt und der Text vor der Veröffentlichung geprüft werden, besonders sobald Formular-Versand (Server/Automatisierung) und Hosting feststehen.</p>
 <h2>1. Verantwortlicher</h2>
-<p>{COMPANY}, Inhaber {PH('Vor- und Nachname')}, {ADDR1}<br>Telefon / WhatsApp: {PHONE}, E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+<p>{COMPANY}, Inhaber Andrei Matei, {ADDR1}<br>Telefon / WhatsApp: {PHONE}, E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
 <h2>2. Hosting und Server-Logdateien</h2>
-<p>Diese Website wird bei {PH('Hosting-Anbieter, derzeit GitHub Pages (GitHub Inc., USA)')} betrieben. Beim Aufruf werden technisch notwendige Daten (IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser) vom Anbieter verarbeitet, um die Website auszuliefern und abzusichern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren Betrieb).</p>
+<p>Diese Website wird bei GitHub Pages (GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA) betrieben. Beim Aufruf werden technisch notwendige Daten (IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser) vom Anbieter verarbeitet, um die Website auszuliefern und abzusichern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren Betrieb).</p>
 <h2>3. Keine Cookies, kein Tracking</h2>
 <p>Wir setzen keine Cookies, keine Analyse- oder Werbedienste ein. Schriftarten werden von unserem eigenen Server geladen, es werden keine Daten an Google Fonts übertragen.</p>
 <h2>4. Angebotsformular</h2>
@@ -399,7 +401,7 @@ def legal_page(kind):
 <p>Sie haben das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21 DSGVO). Wenden Sie sich dazu an die oben genannten Kontaktdaten.</p>
 <p>Sie können sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel beim Landesbeauftragten für den Datenschutz und die Informationsfreiheit Baden-Württemberg.</p>
 <h2>7. Stand</h2>
-<p>{PH('Datum')}</p>'''
+<p>Dezember 2026</p>'''
     body = f'''{header(page, 'de', targets, nav=False)}
 <main id="inhalt" class="legal">{content}</main>
 {footer(page, 'de')}
@@ -413,8 +415,41 @@ def legal_page(kind):
 FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a1222"/><path d="M12 30 L32 13 L52 30" fill="none" stroke="#c9a24a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="32" y="55" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="28" fill="#f3ebdd">E</text></svg>'
 
 
+THEME_LABEL = {'de': ('Design', 'Dunkel', 'Hell'), 'en': ('Theme', 'Dark', 'Light'), 'ro': ('Temă', 'Închis', 'Alb')}
+LIGHT = 'hell/'
+
+
+def build_pages():
+    return [home_page(l) for l in LANGS] + [offer_page(l) for l in LANGS] + [legal_page('imp'), legal_page('ds')]
+
+
+def theme_badge(page, base, lang, light):
+    lab = THEME_LABEL[lang]
+    dark_url = rel(page, base)
+    light_url = rel(page, LIGHT + base)
+    return (f'<nav class="tbadge" aria-label="{lab[0]}">{lab[0]}: '
+            f'<a href="{dark_url}"{' class="on" aria-current="true"' if not light else ''}>{lab[1]}</a>'
+            f'<a href="{light_url}"{' class="on" aria-current="true"' if light else ''}>{lab[2]}</a></nav>\n')
+
+
 def main():
-    pages = [home_page(l) for l in LANGS] + [offer_page(l) for l in LANGS] + [legal_page('imp'), legal_page('ds')]
+    import copy
+    dark = build_pages()
+    saved = (copy.deepcopy(PATHS), dict(LEGAL))
+    for l in PATHS:
+        for k in PATHS[l]:
+            PATHS[l][k] = LIGHT + PATHS[l][k]
+    for k in LEGAL:
+        LEGAL[k] = LIGHT + LEGAL[k]
+    THEME['name'] = 'light'
+    light = build_pages()
+    THEME['name'] = 'dark'
+    PATHS.clear(); PATHS.update(saved[0]); LEGAL.clear(); LEGAL.update(saved[1])
+    pages = []
+    for (path, doc), (lpath, ldoc) in zip(dark, light):
+        lang = doc.split('<html lang="', 1)[1][:2]
+        pages.append((path, doc.replace('</body>', theme_badge(path, path, lang, False) + '</body>')))
+        pages.append((lpath, ldoc.replace('</body>', theme_badge(lpath, path, lang, True) + '</body>')))
     for path, doc in pages:
         f = OUT / path / 'index.html'
         f.parent.mkdir(parents=True, exist_ok=True)
