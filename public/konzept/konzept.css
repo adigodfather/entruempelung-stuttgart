@@ -1,0 +1,9 @@
+/* Gemeinsame Styles der Konzeptseiten */
+.kbadge{position:fixed;z-index:80;right:12px;bottom:12px;display:flex;gap:6px;align-items:center;background:rgba(7,9,15,.92);border:1px solid #c9a24a;border-radius:999px;padding:6px 8px 6px 14px;font-size:13px;color:#f3ebdd}
+.kbadge a{padding:6px 10px;border-radius:999px;text-decoration:none;color:#e6c877;font-weight:700}
+.kbadge a.on{background:#c9a24a;color:#0a1222}
+.after-note{max-width:900px;margin:0 auto;padding:60px 28px;color:#b9c2d0;font-size:16px;line-height:1.6}
+.after-note h2{color:#f3ebdd;font-size:28px;margin:0 0 10px}
+@media (max-width:760px){.kbadge{bottom:auto;top:70px;right:6px;font-size:12px;padding:3px 4px 3px 10px}.kbadge a{padding:4px 9px}}
+
+@media (max-width:760px){.hero-a .copy{padding-top:46px!important}.capwrap{padding-top:44px!important}.cap-b{top:44px!important}}

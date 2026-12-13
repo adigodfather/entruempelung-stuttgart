@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Konzept A: Das Team im Einsatz | Entrümpelung Stuttgart</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../konzept.css">
+<style>
+.hero-a{position:relative;height:calc(100svh - 69px);min-height:560px;overflow:hidden;background:#070b16}
+.hero-a svg{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .3s}
+.hero-a .copy{position:absolute;left:0;top:0;bottom:0;width:min(40%,560px);padding:5vh 0 0 max(28px,4vw);display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,rgba(7,11,22,.88) 0%,rgba(7,11,22,.6) 70%,rgba(7,11,22,0) 100%);padding-right:60px}
+.hero-a h1{font-size:clamp(30px,3.4vw,54px);line-height:1.1;margin:0}
+.hero-a .lead{margin:16px 0 0;text-align:left;font-size:clamp(16px,1.3vw,20px);max-width:460px}
+.hero-a .ctas{justify-content:flex-start;margin:26px 0 0}
+.phase{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(560px,92%)}
+.phase-row{display:flex;gap:6px;background:rgba(7,9,15,.82);border:1px solid rgba(201,162,74,.5);border-radius:999px;padding:5px;align-items:center}
+.phase span{padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px;color:#b9c2d0;transition:background .3s,color .3s;white-space:nowrap}
+.phase span.on{background:#c9a24a;color:#0a1222}
+.phase button{width:34px;height:34px;border-radius:50%;border:1px solid #c9a24a;background:none;color:#e6c877;cursor:pointer;font-size:12px}
+.phase-bar{width:100%;height:3px;background:rgba(201,162,74,.25);border-radius:3px;overflow:hidden}
+.phase-bar i{display:block;height:100%;width:0;background:#c9a24a}
+@media (max-width:1180px) and (min-aspect-ratio:5/4){.hero-a .copy{width:46%}}
+@media (max-aspect-ratio:5/4){
+  .hero-a{height:calc(100svh - 65px - 76px);min-height:520px}
+  .hero-a .copy{width:100%;bottom:auto;padding:22px 18px 40px;background:linear-gradient(180deg,rgba(7,11,22,.92) 0%,rgba(7,11,22,.7) 70%,rgba(7,11,22,0) 100%);text-align:center;align-items:center}
+  .hero-a .lead{text-align:center;margin-left:auto;margin-right:auto}
+  .hero-a .ctas{display:none}
+  .phase{bottom:12px}.phase span{padding:7px 9px;font-size:12px}.phase button{display:none}
+}
+</style>
+</head>
+<body>
+<header class="hdr"><div class="wrap">
+<a class="logo" href="../../"><span>Entrümpelung</span><span>Stuttgart</span></a>
+<span class="spacer"></span>
+<a class="wa-pill" href="https://wa.me/4917641682227" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c.5 2 2 3.6 4 4.4l1.2-1.1 2 1-1 1.8c-3.4-.3-6.6-3.5-7-6.9l1.8-1 1 2z"/></svg><span><small>WhatsApp</small><b>+49 176 41682227</b></span></a>
+<a class="btn btn-gold" href="../../angebot/">Angebot anfordern</a>
+<a class="call-btn" href="tel:+4917641682227" aria-label="Anrufen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a1222" stroke-width="2.2" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg></a>
+</div></header>
+<main>
+<section class="hero-a" data-phase="0">
+<svg id="scene" role="img" aria-label="Animation: Unser Team räumt ein volles Haus Etage für Etage aus, lädt alles in den Transporter, reinigt die Räume und übergibt das Haus leer und sauber." preserveAspectRatio="xMidYMid slice"></svg>
+<div class="copy">
+<p class="slogan" style="text-align:inherit">Zuverlässig. Sauber. Fair.</p>
+<h1>Entrümpelung &amp; Haushaltsauflösung in Stuttgart und Umgebung</h1>
+<p class="lead">Wir räumen, transportieren ab und übergeben besenrein. Im Umkreis von 150 km um Stuttgart.</p>
+<div class="ctas"><a class="btn btn-gold btn-lg" href="../../angebot/">Angebot anfordern</a><a class="btn btn-wa btn-lg" href="https://wa.me/4917641682227" target="_blank" rel="noopener">Fotos per WhatsApp</a></div>
+</div>
+<div class="phase" aria-hidden="true">
+<div class="phase-row"><span>Vorher</span><span>Räumung</span><span>Reinigung</span><span>Nachher</span><button type="button" class="ctl-pause" aria-pressed="false" title="Pause">❚❚</button><button type="button" class="ctl-replay" title="Neu starten">↺</button></div>
+<div class="phase-bar"><i></i></div>
+</div>
+</section>
+<section class="after-note"><h2>Konzept A: „Das Team im Einsatz“</h2><p>Die Animation füllt den ganzen Bildschirm. Ein volles Haus im Querschnitt (Dachboden, Wohnung, Erdgeschoss, Keller): Drei Mitarbeiter kommen mit dem Transporter, holen jedes Möbelstück einzeln, tragen die Kartons über die Treppen hinaus und laden sie ein. Danach wird jede Etage gefegt, die Räume werden hell und sauber, die Sonne geht auf, der Transporter fährt ab.</p></section>
+</main>
+<div class="mbar"><a class="btn btn-gold" href="../../angebot/">Angebot anfordern</a><a class="btn btn-wa" href="https://wa.me/4917641682227" target="_blank" rel="noopener"><span>WhatsApp<b>+49 176 41682227</b></span></a></div>
+<nav class="kbadge" aria-label="Konzepte">Modell <a class="on" href="../a/">A</a><a href="../b/">B</a></nav>
+<script src="../kit.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>

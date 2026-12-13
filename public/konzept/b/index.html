@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Konzept B: Vorher → Nachher beim Scrollen | Entrümpelung Stuttgart</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../konzept.css">
+<style>
+.scrolly{position:relative;height:520vh;background:#0a1222}
+.stage{position:sticky;top:69px;height:calc(100svh - 69px);overflow:hidden}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.capwrap{position:absolute;left:0;right:0;top:0;padding:28px 24px 70px;text-align:center;background:linear-gradient(180deg,rgba(7,11,22,.9),rgba(7,11,22,.55) 60%,rgba(7,11,22,0));pointer-events:none}
+.cap-b{position:absolute;left:0;right:0;top:26px;padding:0 20px;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s}
+.cap-b.on{opacity:1;transform:none}
+.cap-b .k{display:inline-block;padding:5px 12px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;background:rgba(7,9,15,.8);border:1px solid #c9a24a;color:#e6c877}
+.cap-b.final .k{background:#c9a24a;color:#0a1222}
+.cap-b h1,.cap-b h2{margin:12px auto 0;max-width:900px;font-size:clamp(28px,3.6vw,52px);line-height:1.1}
+.cap-b p{margin:10px auto 0;max-width:640px;color:#d6dbe4;font-size:clamp(15px,1.3vw,19px)}
+.capwrap .sizer{visibility:hidden}
+.steps-b{position:absolute;left:24px;top:50%;transform:translateY(-50%);list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.steps-b li{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;color:#8e99ab;background:rgba(7,9,15,.75);border:1px solid rgba(201,162,74,.35);border-radius:999px;padding:7px 14px 7px 7px}
+.steps-b li i{width:26px;height:26px;border-radius:50%;border:2px solid #c9a24a;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#c9a24a}
+.steps-b li.on{color:#f3ebdd;border-color:#c9a24a}.steps-b li.on i,.steps-b li.done i{background:#c9a24a;color:#0a1222}
+.count-b{position:absolute;right:24px;top:50%;transform:translateY(-50%);background:rgba(7,9,15,.8);border:1px solid rgba(201,162,74,.5);border-radius:14px;padding:12px 16px;text-align:center;font-size:13px;color:#b9c2d0}
+.count-b b{display:block;font-size:28px;color:#f3ebdd;font-family:var(--serif)}
+.hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:#e6c877;font-weight:700;font-size:14px;transition:opacity .3s}
+.hint span{width:26px;height:42px;border:2px solid #c9a24a;border-radius:14px;position:relative}
+.hint span::after{content:'';position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#c9a24a;animation:hint 1.6s infinite}
+@keyframes hint{0%{transform:translateY(0);opacity:1}100%{transform:translateY(14px);opacity:0}}
+.scrolly:not([data-phase="0"]) .hint{opacity:0}
+.final-cta{position:absolute;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);display:flex;gap:12px;opacity:0;transition:opacity .4s,transform .4s;pointer-events:none}
+.scrolly[data-phase="3"] .final-cta{opacity:1;transform:translateX(-50%);pointer-events:auto}
+@media (max-width:760px){
+  .stage{top:65px;height:calc(100svh - 65px - 76px)}
+  .steps-b{left:8px;top:auto;bottom:14px;transform:none;flex-direction:row;gap:4px}
+  .steps-b li{padding:4px;font-size:0;gap:0}.steps-b li i{font-size:11px}
+  .count-b{right:8px;top:auto;bottom:12px;transform:none;padding:6px 10px;font-size:11px}.count-b b{font-size:20px}
+  .final-cta{display:none}
+  .hint{bottom:70px}
+}
+@media (prefers-reduced-motion:reduce){.cap-b{transition:none}.hint span::after{animation:none}}
+</style>
+</head>
+<body>
+<header class="hdr"><div class="wrap">
+<a class="logo" href="../../"><span>Entrümpelung</span><span>Stuttgart</span></a>
+<span class="spacer"></span>
+<a class="wa-pill" href="https://wa.me/4917641682227" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c.5 2 2 3.6 4 4.4l1.2-1.1 2 1-1 1.8c-3.4-.3-6.6-3.5-7-6.9l1.8-1 1 2z"/></svg><span><small>WhatsApp</small><b>+49 176 41682227</b></span></a>
+<a class="btn btn-gold" href="../../angebot/">Angebot anfordern</a>
+<a class="call-btn" href="tel:+4917641682227" aria-label="Anrufen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a1222" stroke-width="2.2" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg></a>
+</div></header>
+<main>
+<section class="scrolly" data-phase="0">
+<div class="stage">
+<svg id="room" role="img" aria-label="Animation beim Scrollen: Ein volles, verstaubtes Wohnzimmer wird von zwei Mitarbeitern geräumt, gefegt und hell und sauber übergeben." preserveAspectRatio="xMidYMid slice"></svg>
+<div class="capwrap">
+<div class="cap-b on"><span class="k">Vorher</span><h1>Entrümpelung &amp; Haushaltsauflösung in Stuttgart</h1><p>Voll bis unter die Decke? Scrollen Sie und sehen Sie, wie wir arbeiten.</p></div>
+<div class="cap-b"><span class="k">1 · Räumung</span><h2>Wir tragen alles hinaus</h2><p>Möbel, Kartons, Sperrmüll: Unser Team räumt Stück für Stück und entsorgt fachgerecht.</p></div>
+<div class="cap-b"><span class="k">2 · Reinigung</span><h2>Danach wird gefegt und gereinigt</h2><p>Kein Staub, keine Reste. Auf Wunsch mit Grundreinigung.</p></div>
+<div class="cap-b final"><span class="k">Nachher</span><h2>Besenrein übergeben</h2><p>Im Umkreis von 150 km um Stuttgart. Angebot in kurzer Zeit.</p></div>
+<div class="sizer"><span class="k">x</span><h2 style="font-size:clamp(28px,3.6vw,52px);margin:12px 0 0">x<br>x</h2><p>x</p></div>
+</div>
+<ol class="steps-b" aria-hidden="true"><li class="on"><i>0</i>Vorher</li><li><i>1</i>Räumung</li><li><i>2</i>Reinigung</li><li><i>3</i>Nachher</li></ol>
+<div class="count-b" aria-hidden="true">Geräumt<b>0 / 11</b></div>
+<div class="hint" aria-hidden="true"><span></span>Scrollen</div>
+<div class="final-cta"><a class="btn btn-gold btn-lg" href="../../angebot/">Angebot anfordern</a><a class="btn btn-wa btn-lg" href="https://wa.me/4917641682227" target="_blank" rel="noopener">Fotos per WhatsApp</a></div>
+</div>
+</section>
+<section class="after-note"><h2>Konzept B: „Vorher → Nachher beim Scrollen“</h2><p>Ein großes, detailliertes Wohnzimmer füllt den Bildschirm. Beim Scrollen läuft die Geschichte ab: Zwei Mitarbeiter tragen jedes Möbelstück hinaus (Zähler rechts), danach wird von rechts nach links gefegt, und hinter der Wischlinie erscheint der saubere, helle Raum mit Sonne im Fenster. Der Besucher bestimmt das Tempo selbst.</p></section>
+</main>
+<div class="mbar"><a class="btn btn-gold" href="../../angebot/">Angebot anfordern</a><a class="btn btn-wa" href="https://wa.me/4917641682227" target="_blank" rel="noopener"><span>WhatsApp<b>+49 176 41682227</b></span></a></div>
+<nav class="kbadge" aria-label="Konzepte">Modell <a href="../a/">A</a><a class="on" href="../b/">B</a></nav>
+<script src="../kit.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>
