@@ -44,7 +44,7 @@ function json(body, status = 200) {
 }
 
 function originAllowed(request) {
-  const env = process.env;
+  const env = cfg();
   const origin = request.headers.get('origin');
   if (!origin) return true; // manche Browser senden bei gleicher Herkunft keinen Origin
   let host = '';
@@ -55,8 +55,15 @@ function originAllowed(request) {
   return own.includes(host) || extra.includes(origin);
 }
 
+// Werte bereinigen: Leerzeichen, Zeilenumbrüche und versehentlich mitkopierte Anführungszeichen entfernen
+const clean = (v) => String(v || '').trim().replace(/^["']|["']$/g, '').trim();
+function cfg() {
+  const e = process.env;
+  return { N8N_WEBHOOK_URL: clean(e.N8N_WEBHOOK_URL), N8N_HEADER_NAME: clean(e.N8N_HEADER_NAME), N8N_HEADER_VALUE: clean(e.N8N_HEADER_VALUE), ALLOWED_ORIGINS: e.ALLOWED_ORIGINS || '' };
+}
+
 export async function POST(request) {
-  const env = process.env;
+  const env = cfg();
   if (!env.N8N_WEBHOOK_URL || !env.N8N_HEADER_NAME || !env.N8N_HEADER_VALUE) {
     return json({ ok: false, error: 'config', message: 'Server ist noch nicht eingerichtet (Umgebungsvariablen fehlen).' }, 500);
   }
@@ -135,11 +142,13 @@ export async function GET(request) {
   const out = {
     env: { N8N_WEBHOOK_URL: !!url, N8N_HEADER_NAME: !!env.N8N_HEADER_NAME, N8N_HEADER_VALUE: !!env.N8N_HEADER_VALUE },
     urlArt: /\/webhook-test\//.test(url) ? 'TEST-URL (falsch, Production-URL nehmen)' : /\/webhook\//.test(url) ? 'production' : url ? 'unbekannt' : 'fehlt',
-    leerzeichen: /^\s|\s$/.test(url) || /^\s|\s$/.test(env.N8N_HEADER_NAME || '') || /^\s|\s$/.test(env.N8N_HEADER_VALUE || ''),
+    leerzeichenOderAnfuehrungszeichen: /^[\s"']|[\s"']$/.test(url) || /^[\s"']|[\s"']$/.test(env.N8N_HEADER_NAME || '') || /^[\s"']|[\s"']$/.test(env.N8N_HEADER_VALUE || ''),
+    headerNameGueltig: /^[A-Za-z0-9!#$%&'*+.^_`|~-]+$/.test(clean(env.N8N_HEADER_NAME)),
+    laengeHeaderWert: clean(env.N8N_HEADER_VALUE).length,
   };
   if (url) {
     try {
-      const r = await fetch(url.trim(), { method: 'GET', signal: AbortSignal.timeout(10000) });
+      const r = await fetch(clean(url), { method: 'GET', signal: AbortSignal.timeout(10000) });
       const t = (await r.text()).slice(0, 300);
       out.n8n = { status: r.status, antwort: t };
       out.webhookAktiv = /POST/i.test(t) ? 'ja (POST registriert)' : /not registered/i.test(t) ? 'NEIN: Workflow nicht veröffentlicht oder Pfad falsch' : 'unklar';
