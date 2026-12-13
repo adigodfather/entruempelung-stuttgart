@@ -322,7 +322,11 @@
   // Bildausschnitt je nach Bildschirm
   function fit() {
     var w = svg.clientWidth || window.innerWidth, h = svg.clientHeight || window.innerHeight, a = w / h, vbx;
-    if (a >= 1.25) { var H = 1180, W = H * a; vbx = [1600 - W, -110, W, H]; }
+    if (a >= 1.25) {
+      var cp = hero.querySelector('.copy'), f = cp ? cp.offsetWidth / w : .4;
+      var need = 1290 / Math.max(.3, 1 - f - .02), W = Math.max(1180 * a, need), H = W / a;
+      vbx = [1600 - W, 900 - H * .84, W, H];
+    }
     else { var W2 = 960, H2 = W2 / a; vbx = [330, 470 - H2 * .54, W2, H2]; }
     svg.setAttribute('viewBox', vbx.map(function (v) { return v.toFixed(1); }).join(' '));
   }

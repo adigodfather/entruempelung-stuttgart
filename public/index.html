@@ -13,29 +13,6 @@
 <link rel="stylesheet" href="./assets/site.css">
 <style>
 
-.hs .ob,.hs .bx{transform-box:fill-box;transform-origin:50% 100%;animation-duration:14s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.45,0,.25,1)}
-.hs .ob{animation-name:hsOb}.hs .bx{opacity:0;animation-name:hsBx}
-.hs .d1{animation-delay:0s}.hs .d2{animation-delay:.1s}.hs .d3{animation-delay:.2s}.hs .d4{animation-delay:.3s}.hs .d5{animation-delay:.4s}.hs .d6{animation-delay:.5s}.hs .d7{animation-delay:.6s}.hs .d8{animation-delay:.7s}.hs .d9{animation-delay:.8s}.hs .d10{animation-delay:.9s}.hs .d11{animation-delay:1s}
-.hs .b1{--dy:138px;--dx:565px;--dv:635px}.hs .b2{--dy:138px;--dx:435px;--dv:505px}.hs .b3{--dy:138px;--dx:265px;--dv:335px}.hs .b4{--dy:138px;--dx:105px;--dv:175px}.hs .b5{--dy:0px;--dx:525px;--dv:595px}.hs .b6{--dy:0px;--dx:385px;--dv:455px}.hs .b7{--dy:0px;--dx:225px;--dv:295px}.hs .b8{--dy:0px;--dx:115px;--dv:185px}.hs .b9{--dy:268px;--dx:345px;--dv:415px}.hs .b10{--dy:-108px;--dx:485px;--dv:555px}.hs .b11{--dy:-108px;--dx:205px;--dv:275px}
-@keyframes hsOb{0%,20%{opacity:1;transform:scale(1)}27%,95%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:scale(1)}}
-@keyframes hsBx{0%,22%{opacity:0;transform:translate(0,0) scale(.2)}29%{opacity:1;transform:translate(0,0) scale(1.08)}32%,40%{opacity:1;transform:translate(0,0) scale(1)}48%{transform:translate(0,var(--dy))}58%{transform:translate(var(--dx),var(--dy))}63%{opacity:1;transform:translate(var(--dv),var(--dy)) scale(1)}66%,100%{opacity:0;transform:translate(var(--dv),var(--dy)) scale(.5)}}
-.hs .van{animation:hsVan 14s cubic-bezier(.45,0,.25,1) infinite}
-@keyframes hsVan{0%,38%{transform:translateX(440px)}49%,68%{transform:translateX(0)}82%,100%{transform:translateX(520px)}}
-.hs .vdoor{transform-box:fill-box;transform-origin:0 50%;animation:hsDoor 14s infinite}
-@keyframes hsDoor{0%,49%{transform:scaleX(1)}52%,65%{transform:scaleX(.15)}68%,100%{transform:scaleX(1)}}
-.hs .win{animation:hsWin 14s ease-in-out infinite}
-@keyframes hsWin{0%,72%{fill:#1b2b47}80%,95%{fill:#f6dc93}100%{fill:#1b2b47}}
-.hs .glow{opacity:0;animation:hsGlow 14s ease-in-out infinite}
-@keyframes hsGlow{0%,72%{opacity:0}80%,95%{opacity:1}100%{opacity:0}}
-.hs .s1,.hs .s2,.hs .s3{animation-duration:14s;animation-iteration-count:infinite}
-.hs .s1{animation-name:hsS1}.hs .s2{animation-name:hsS2}.hs .s3{animation-name:hsS3}
-@keyframes hsS1{0%,24%{background:#c9a24a;color:#0a1222}27%,100%{background:transparent;color:#b9c2d0}}
-@keyframes hsS2{0%,24%{background:transparent;color:#b9c2d0}27%,66%{background:#c9a24a;color:#0a1222}69%,100%{background:transparent;color:#b9c2d0}}
-@keyframes hsS3{0%,66%{background:transparent;color:#b9c2d0}69%,97%{background:#c9a24a;color:#0a1222}100%{background:transparent;color:#b9c2d0}}
-.hs.wait *{animation-play-state:paused!important}.hs.off *{animation:none!important}
-@media (prefers-reduced-motion:reduce){.hs *{animation:none!important}}
-
-
 .mp .pulse{transform-box:fill-box;transform-origin:center;animation:mpP 3s ease-out infinite}
 @keyframes mpP{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.2);opacity:0}}
 @media (prefers-reduced-motion:reduce){.mp .pulse{animation:none;opacity:0}}
@@ -54,77 +31,19 @@
 </div></header>
 
 <main id="inhalt">
-<section id="top" class="hero"><div class="wrap">
+<section id="top" class="hero-a" data-phase="0">
+<svg id="scene" role="img" aria-label="Unser Team räumt ein volles Haus Etage für Etage aus, lädt alles in den Transporter, reinigt die Räume und übergibt das Haus leer und sauber." preserveAspectRatio="xMidYMid slice"></svg>
+<div class="copy">
 <p class="slogan">Zuverlässig. Sauber. Fair.</p>
 <h1>Entrümpelung &amp; Haushaltsauflösung in Stuttgart und Umgebung</h1>
 <p class="lead">Wir schaffen Platz. Sie gewinnen Lebensqualität. Im Umkreis von 150 km um Stuttgart.</p>
 <div class="ctas"><a class="btn btn-gold btn-lg" href="angebot/">Angebot anfordern</a><a class="btn btn-wa btn-lg" href="https://wa.me/4917641682227" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c.5 2 2 3.6 4 4.4l1.2-1.1 2 1-1 1.8c-3.4-.3-6.6-3.5-7-6.9l1.8-1 1 2z"/></svg>Fotos per WhatsApp senden</a></div>
-<div class="hs wait">
-<svg viewBox="0 0 1200 600" role="img" aria-label="Animation: ein volles Haus wird ausgeräumt, die Gegenstände werden verpackt und abtransportiert, das Haus ist leer und sauber" class="hs-svg">
-<defs>
-<linearGradient id="hsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1222"></stop><stop offset="1" stop-color="#14243f"></stop></linearGradient>
-<linearGradient id="hsWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2a46"></stop><stop offset="1" stop-color="#132139"></stop></linearGradient>
-<radialGradient id="hsLight" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f6dc93" stop-opacity=".55"></stop><stop offset="1" stop-color="#f6dc93" stop-opacity="0"></stop></radialGradient>
-</defs>
-<rect x="0" y="0" width="1200" height="470" fill="url(#hsSky)"></rect>
-<g fill="#16263f" opacity=".9"><path d="M0 470 V380 h40 v-30 h50 v50 h40 v-70 h60 v100 z"></path><path d="M1020 470 V400 h30 v-40 h60 v20 h40 v-50 h50 V470z"></path></g>
-<g fill="#1f3a2e"><circle cx="230" cy="420" r="34"></circle><circle cx="205" cy="440" r="26"></circle><rect x="226" y="440" width="8" height="30" fill="#3b2c1a"></rect></g>
-<rect x="0" y="470" width="1200" height="130" fill="#0b1424"></rect>
-<line x1="0" y1="470" x2="1200" y2="470" stroke="#c9a24a" stroke-width="2"></line>
-<polygon points="262,204 600,62 938,204" fill="#0e1a2e" stroke="#c9a24a" stroke-width="6" stroke-linejoin="round"></polygon>
-<g stroke="#c9a24a" stroke-opacity=".18" stroke-width="2"><line x1="360" y1="166" x2="840" y2="166"></line><line x1="450" y1="128" x2="750" y2="128"></line></g>
-<rect x="770" y="90" width="34" height="70" fill="#0e1a2e" stroke="#c9a24a" stroke-width="5"></rect>
-<rect x="300" y="200" width="600" height="270" fill="url(#hsWall)" stroke="#c9a24a" stroke-width="6"></rect>
-<rect x="300" y="470" width="600" height="110" fill="#0d1729" stroke="#c9a24a" stroke-width="4" stroke-dasharray="10 6"></rect>
-<line x1="300" y1="330" x2="900" y2="330" stroke="#c9a24a" stroke-width="5"></line>
-<line x1="600" y1="200" x2="600" y2="470" stroke="#c9a24a" stroke-width="4"></line>
-<g stroke="#c9a24a" stroke-opacity=".25" stroke-width="1.5"><line x1="303" y1="326" x2="897" y2="326"></line><line x1="303" y1="466" x2="897" y2="466"></line></g>
-<g stroke="#c9a24a" stroke-width="3"><rect class="win" x="510" y="222" width="54" height="44"></rect><rect class="win" x="700" y="222" width="54" height="44"></rect><rect class="win" x="520" y="352" width="54" height="44"></rect><rect class="win" x="572" y="140" width="56" height="40"></rect></g>
-<g class="glow"><circle cx="450" cy="265" r="120" fill="url(#hsLight)"></circle><circle cx="750" cy="265" r="120" fill="url(#hsLight)"></circle><circle cx="450" cy="400" r="120" fill="url(#hsLight)"></circle><circle cx="750" cy="400" r="120" fill="url(#hsLight)"></circle></g>
-<rect x="893" y="384" width="12" height="86" fill="#0a1222"></rect>
-<path d="M905 384 l34 -10 v96 l-34 0z" fill="#8b6b3e" stroke="#c9a24a" stroke-width="3"></path>
-
-<g class="ob d1"><rect x="318" y="226" width="62" height="102" rx="3" fill="#c8b28a" stroke="#8b6b3e" stroke-width="3"></rect><line x1="349" y1="230" x2="349" y2="324" stroke="#8b6b3e" stroke-width="3"></line><circle cx="343" cy="278" r="3" fill="#5c4527"></circle><circle cx="355" cy="278" r="3" fill="#5c4527"></circle></g>
-<g class="ob d2"><rect x="400" y="282" width="10" height="46" fill="#8b6b3e"></rect><rect x="408" y="300" width="160" height="24" rx="4" fill="#e9dcc0"></rect><rect x="414" y="288" width="40" height="14" rx="5" fill="#ffffff"></rect><rect x="456" y="294" width="112" height="14" rx="4" fill="#c9a24a"></rect><rect x="410" y="322" width="6" height="6" fill="#5c4527"></rect><rect x="560" y="322" width="6" height="6" fill="#5c4527"></rect></g>
-<g class="ob d3"><rect x="620" y="290" width="120" height="8" fill="#8b6b3e"></rect><rect x="626" y="298" width="6" height="30" fill="#5c4527"></rect><rect x="728" y="298" width="6" height="30" fill="#5c4527"></rect><rect x="650" y="252" width="52" height="34" rx="2" fill="#0a1222" stroke="#e9dcc0" stroke-width="3"></rect><rect x="672" y="286" width="8" height="5" fill="#e9dcc0"></rect><path d="M756 328 v-30 h22 v-26" fill="none" stroke="#c9a24a" stroke-width="5" stroke-linecap="round"></path></g>
-<g class="ob d4"><rect x="800" y="220" width="84" height="108" fill="#5c4527" stroke="#8b6b3e" stroke-width="3"></rect><line x1="800" y1="256" x2="884" y2="256" stroke="#8b6b3e" stroke-width="3"></line><line x1="800" y1="292" x2="884" y2="292" stroke="#8b6b3e" stroke-width="3"></line><rect x="808" y="230" width="9" height="26" fill="#c9a24a"></rect><rect x="819" y="234" width="9" height="22" fill="#e9dcc0"></rect><rect x="830" y="228" width="9" height="28" fill="#6f8f5a"></rect><rect x="850" y="266" width="9" height="26" fill="#e9dcc0"></rect><rect x="861" y="262" width="9" height="30" fill="#c9a24a"></rect><rect x="812" y="302" width="26" height="20" fill="#c8b28a"></rect></g>
-<g class="ob d5"><rect x="322" y="398" width="160" height="30" rx="10" fill="#b8913c"></rect><rect x="322" y="420" width="160" height="38" rx="8" fill="#c9a24a"></rect><rect x="316" y="410" width="18" height="48" rx="8" fill="#a8822f"></rect><rect x="470" y="410" width="18" height="48" rx="8" fill="#a8822f"></rect><line x1="402" y1="422" x2="402" y2="456" stroke="#a8822f" stroke-width="3"></line><rect x="330" y="458" width="6" height="10" fill="#5c4527"></rect><rect x="468" y="458" width="6" height="10" fill="#5c4527"></rect></g>
-<g class="ob d6"><rect x="500" y="440" width="88" height="28" rx="2" fill="#8b6b3e"></rect><rect x="512" y="394" width="64" height="40" rx="3" fill="#0a1222" stroke="#e9dcc0" stroke-width="3"></rect><rect x="540" y="434" width="8" height="6" fill="#e9dcc0"></rect></g>
-<g class="ob d7"><rect x="630" y="424" width="120" height="8" fill="#8b6b3e"></rect><rect x="640" y="432" width="6" height="36" fill="#5c4527"></rect><rect x="734" y="432" width="6" height="36" fill="#5c4527"></rect><path d="M624 468 v-46 M624 446 h-18 v22" fill="none" stroke="#c8b28a" stroke-width="5"></path><path d="M756 468 v-46 M756 446 h18 v22" fill="none" stroke="#c8b28a" stroke-width="5"></path><rect x="682" y="404" width="14" height="20" rx="4" fill="#e9dcc0"></rect></g>
-<g class="ob d8"><path d="M812 468 l-6 -30 h40 l-6 30z" fill="#8b6b3e"></path><ellipse cx="814" cy="414" rx="12" ry="22" fill="#6f8f5a"></ellipse><ellipse cx="840" cy="410" rx="11" ry="26" fill="#5b7a49"></ellipse><ellipse cx="827" cy="398" rx="10" ry="24" fill="#7fa069"></ellipse><line x1="872" y1="468" x2="872" y2="372" stroke="#c9a24a" stroke-width="4"></line><path d="M856 372 h32 l-6 -18 h-20z" fill="#e9dcc0"></path></g>
-<g class="ob d9"><rect x="520" y="168" width="40" height="32" fill="#a8822f"></rect><rect x="560" y="178" width="30" height="22" fill="#c8b28a"></rect><rect x="528" y="144" width="30" height="24" fill="#8b6b3e"></rect><path d="M640 200 q14 -6 30 0 M646 196 v-30 h20 v30" fill="none" stroke="#c8b28a" stroke-width="4"></path></g>
-<g class="ob d10"><rect x="326" y="520" width="56" height="58" rx="4" fill="#e9dcc0"></rect><circle cx="354" cy="552" r="16" fill="#1b2b47" stroke="#8b6b3e" stroke-width="3"></circle><circle cx="430" cy="562" r="15" fill="none" stroke="#c8b28a" stroke-width="4"></circle><circle cx="490" cy="562" r="15" fill="none" stroke="#c8b28a" stroke-width="4"></circle><path d="M430 562 l24 -28 h22 l14 28 M454 534 l-6 -10 M476 534 v-8 h10" fill="none" stroke="#c9a24a" stroke-width="4" stroke-linejoin="round"></path></g>
-<g class="ob d11"><rect x="680" y="500" width="110" height="78" fill="none" stroke="#8b6b3e" stroke-width="4"></rect><line x1="680" y1="526" x2="790" y2="526" stroke="#8b6b3e" stroke-width="3"></line><line x1="680" y1="552" x2="790" y2="552" stroke="#8b6b3e" stroke-width="3"></line><rect x="690" y="506" width="14" height="20" rx="3" fill="#c9a24a"></rect><rect x="710" y="510" width="14" height="16" rx="3" fill="#e9dcc0"></rect><rect x="740" y="532" width="34" height="20" fill="#c8b28a"></rect><rect x="810" y="540" width="70" height="38" rx="4" fill="#5c4527" stroke="#c9a24a" stroke-width="2"></rect></g>
-
-<g id="hsBoxes">
-<g class="bx d1 b1"><rect x="340" y="296" width="40" height="32" rx="2" fill="#b8874a"></rect><rect x="356" y="296" width="8" height="32" fill="#c9a24a"></rect></g>
-<g class="bx d2 b2"><rect x="470" y="296" width="40" height="32" rx="2" fill="#b8874a"></rect><rect x="486" y="296" width="8" height="32" fill="#c9a24a"></rect></g>
-<g class="bx d3 b3"><rect x="640" y="296" width="40" height="32" rx="2" fill="#b8874a"></rect><rect x="656" y="296" width="8" height="32" fill="#c9a24a"></rect></g>
-<g class="bx d4 b4"><rect x="800" y="296" width="40" height="32" rx="2" fill="#b8874a"></rect><rect x="816" y="296" width="8" height="32" fill="#c9a24a"></rect></g>
-<g class="bx d5 b5"><rect x="380" y="434" width="40" height="32" rx="2" fill="#b8874a"></rect><rect x="396" y="434" width="8" height="32" fill="#c9a24a"></rect></g>
-<g class="bx d6 b6"><rect x="520" y="434" width="40" height="32" rx="2" fill="#b8874a"></rect><rect x="536" y="434" width="8" height="32" fill="#c9a24a"></rect></g>
-<g class="bx d7 b7"><rect x="680" y="434" width="40" height="32" rx="2" fill="#b8874a"></rect><rect x="696" y="434" width="8" height="32" fill="#c9a24a"></rect></g>
-<g class="bx d8 b8"><rect x="790" y="434" width="40" height="32" rx="2" fill="#b8874a"></rect><rect x="806" y="434" width="8" height="32" fill="#c9a24a"></rect></g>
-<g class="bx d9 b9"><rect x="560" y="166" width="40" height="32" rx="2" fill="#b8874a"></rect><rect x="576" y="166" width="8" height="32" fill="#c9a24a"></rect></g>
-<g class="bx d10 b10"><rect x="420" y="542" width="40" height="32" rx="2" fill="#b8874a"></rect><rect x="436" y="542" width="8" height="32" fill="#c9a24a"></rect></g>
-<g class="bx d11 b11"><rect x="700" y="542" width="40" height="32" rx="2" fill="#b8874a"></rect><rect x="716" y="542" width="8" height="32" fill="#c9a24a"></rect></g>
-</g>
-
-<g class="van">
-<rect x="960" y="372" width="160" height="88" rx="6" fill="#f3ebdd" stroke="#c9a24a" stroke-width="3"></rect>
-<path d="M1120 386 h40 l26 34 v40 h-66z" fill="#f3ebdd" stroke="#c9a24a" stroke-width="3"></path>
-<path d="M1128 394 h28 l18 26 h-46z" fill="#1b2b47"></path>
-<rect class="vdoor" x="960" y="376" width="10" height="82" fill="#e2d6bd" stroke="#c9a24a" stroke-width="2"></rect>
-<line x1="960" y1="430" x2="1186" y2="430" stroke="#c9a24a" stroke-width="5"></line>
-<text x="1040" y="400" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-size="17" font-weight="700" fill="#0e1a2e">Entrümpelung</text><text x="1040" y="420" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-size="17" font-weight="700" fill="#8a6a24">Stuttgart</text>
-<circle cx="1000" cy="462" r="17" fill="#0a1222" stroke="#c9a24a" stroke-width="4"></circle><circle cx="1000" cy="462" r="6" fill="#c9a24a"></circle>
-<circle cx="1146" cy="462" r="17" fill="#0a1222" stroke="#c9a24a" stroke-width="4"></circle><circle cx="1146" cy="462" r="6" fill="#c9a24a"></circle>
-</g>
-<g class="glow" fill="#f6dc93"><path d="M430 360 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z"></path><path d="M760 250 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"></path><path d="M700 520 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"></path><path d="M360 250 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"></path></g>
-</svg>
-<div class="hs-steps"><span class="s1">1 · Vorher: voll bis unters Dach</span><span class="s2">2 · Sortiert, verpackt, abtransportiert</span><span class="s3">3 · Nachher: besenrein übergeben</span><button type="button" class="hs-replay" aria-label="Nochmal abspielen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e6c877" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button></div>
 </div>
-</div></section>
+<div class="phase" aria-hidden="true">
+<div class="phase-row"><span>Vorher</span><span>Räumung</span><span>Reinigung</span><span>Nachher</span><button type="button" class="ctl-pause" aria-pressed="false" title="Pause">❚❚</button><button type="button" class="ctl-replay" title="Neu starten">↺</button></div>
+<div class="phase-bar"><i></i></div>
+</div>
+</section>
 
 <section id="arbeiten" class="pad bg2"><div class="wrap">
 <h2 class="sec">Unsere Arbeiten</h2>
@@ -186,7 +105,7 @@
 
 <footer class="ftr"><div class="wrap">
 <div><a class="logo" href="./"><span>Entrümpelung</span><span>Stuttgart</span></a><p class="co">Matthias Entrümpelungen &amp; Dienstleistungen<br>entrümpelungstuttgart.com</p></div>
-<div><p>WhatsApp / Tel.: <a href="https://wa.me/4917641682227" target="_blank" rel="noopener">+49 176 41682227</a></p><p>E-Mail: <span class="ph">[E-Mail-Adresse]</span></p></div>
+<div><p>WhatsApp / Tel.: <a href="https://wa.me/4917641682227" target="_blank" rel="noopener">+49 176 41682227</a></p><p>E-Mail: <a href="mailto:matthiasentrumpelung@outlook.com">matthiasentrumpelung@outlook.com</a></p></div>
 <div class="links"><a href="impressum/" hreflang="de">Impressum</a><a href="datenschutz/" hreflang="de">Datenschutz</a></div>
 </div></footer>
 <div class="mbar"><a class="btn btn-gold" href="angebot/">Angebot anfordern</a><a class="btn btn-wa" href="https://wa.me/4917641682227" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c.5 2 2 3.6 4 4.4l1.2-1.1 2 1-1 1.8c-3.4-.3-6.6-3.5-7-6.9l1.8-1 1 2z"/></svg><span>WhatsApp<b>+49 176 41682227</b></span></a></div>
@@ -199,5 +118,7 @@
 <div class="lb-nav"><button type="button" class="btn btn-line lb-prev">← Zurück</button><button type="button" class="btn btn-line lb-next">Weiter →</button></div>
 </div></div>
 <script src="./assets/site.js" defer></script>
+<script src="./assets/hero/kit.js" defer></script>
+<script src="./assets/hero/scene.js" defer></script>
 </body>
 </html>

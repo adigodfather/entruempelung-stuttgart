@@ -16,15 +16,14 @@ SRC = ROOT / 'src'
 OUT = ROOT / 'public'
 TX = json.loads((SRC / 'texts.json').read_text(encoding='utf-8'))
 SITE, OFFER, AREA = TX['site'], TX['offer'], TX['area']
-HOUSE_SVG = (SRC / 'house.svg').read_text(encoding='utf-8')
 MAP_SVG = (SRC / 'map.svg').read_text(encoding='utf-8')
-HOUSE_CSS = (SRC / 'house.css').read_text(encoding='utf-8')
 MAP_CSS = (SRC / 'map.css').read_text(encoding='utf-8')
 
 PHONE = '+49 176 41682227'
 WA = 'https://wa.me/4917641682227'
 TEL = 'tel:+4917641682227'
 DOMAIN = 'entrümpelungstuttgart.com'
+EMAIL = 'matthiasentrumpelung@outlook.com'
 LANGS = ['de', 'en', 'ro']
 NAMES = {'de': 'Deutsch', 'en': 'English', 'ro': 'Română'}
 # Seitenpfade je Sprache (relativ zum Wurzelordner der Website)
@@ -56,10 +55,10 @@ PAIRS = [  # Datei, DE, EN, RO
     ('abstellraum', 'Abstellraum', 'Storage room', 'Cămară'),
 ]
 
-HOUSE_T = {
-    'de': ['1 · Vorher: voll bis unters Dach', '2 · Sortiert, verpackt, abtransportiert', '3 · Nachher: besenrein übergeben', 'Nochmal abspielen', 'Animation: ein volles Haus wird ausgeräumt, die Gegenstände werden verpackt und abtransportiert, das Haus ist leer und sauber'],
-    'en': ['1 · Before: packed to the rafters', '2 · Sorted, packed, taken away', '3 · After: handed over broom-clean', 'Play again', 'Animation: a full house is cleared, items are packed and taken away, the house is empty and clean'],
-    'ro': ['1 · Înainte: plin până sub acoperiș', '2 · Sortat, ambalat, transportat', '3 · După: predat curat', 'Redă din nou', 'Animație: o casă plină este golită, obiectele sunt ambalate și transportate, casa rămâne goală și curată'],
+HOUSE_T = {  # Phasen, Pause, Neu starten, Beschreibung der Animation
+    'de': ['Vorher', 'Räumung', 'Reinigung', 'Nachher', 'Unser Team räumt ein volles Haus Etage für Etage aus, lädt alles in den Transporter, reinigt die Räume und übergibt das Haus leer und sauber.', 'Pause', 'Neu starten'],
+    'en': ['Before', 'Clearing', 'Cleaning', 'After', 'Our team clears a full house floor by floor, loads everything into the van, cleans the rooms and hands the house over empty and clean.', 'Pause', 'Restart'],
+    'ro': ['Înainte', 'Golire', 'Curățenie', 'După', 'Echipa noastră golește o casă plină etaj cu etaj, încarcă totul în dubă, curăță camerele și predă casa goală și curată.', 'Pauză', 'De la început'],
 }
 MAP_T = {
     'de': ['Karte von Deutschland mit Landkreisen: Einsatzgebiet im Umkreis von 150 km um Stuttgart', 'Landkreise in unserem Einsatzgebiet', '150 km um Stuttgart'],
@@ -165,7 +164,7 @@ def footer(page, lang, offer_bar=True):
            f'<a class="btn btn-wa" href="{WA}" target="_blank" rel="noopener">{WA_ICON.format(s=22)}<span>WhatsApp<b>{PHONE}</b></span></a></div>') if offer_bar else ''
     return f'''<footer class="ftr"><div class="wrap">
 <div><a class="logo" href="{home}"><span>Entrümpelung</span><span>Stuttgart</span></a><p class="co">Matthias Entrümpelungen &amp; Dienstleistungen<br>{DOMAIN}</p></div>
-<div><p>WhatsApp / Tel.: <a href="{WA}" target="_blank" rel="noopener">{PHONE}</a></p><p>E-Mail: <span class="ph">[E-Mail-Adresse]</span></p></div>
+<div><p>WhatsApp / Tel.: <a href="{WA}" target="_blank" rel="noopener">{PHONE}</a></p><p>E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
 <div class="links"><a href="{rel(page, LEGAL['imp'])}" hreflang="de">{e(m['imp'])}</a><a href="{rel(page, LEGAL['ds'])}" hreflang="de">{e(t['privacy'])}{m['legalNote']}</a></div>
 </div></footer>
 {bar}
@@ -185,20 +184,22 @@ def home_page(lang):
     services = ''.join(f'<li><span class="num">{i + 1}</span><span>{e(s)}</span></li>' for i, s in enumerate(t['services']))
     groups = ''.join(f'<h3>{e(t["states"].get(g[0], g[0]))} · {len(g[1])}</h3><ul class="chips">' + ''.join(f'<li>{e(n)}</li>' for n in g[1]) + '</ul>' for g in AREA)
     steps = ''.join(f'<li><span class="n">{i + 1}</span><span><b>{e(s[0])}</b><p>{e(s[1])}</p></span></li>' for i, s in enumerate(t['steps']))
-    house = HOUSE_SVG.replace('{aria}', e(ht[4]))
     mp = MAP_SVG.replace('{aria}', e(mt[0]))
     body = f'''{header(page, lang, targets)}
 <main id="inhalt">
-<section id="top" class="hero"><div class="wrap">
+<section id="top" class="hero-a" data-phase="0">
+<svg id="scene" role="img" aria-label="{e(ht[4])}" preserveAspectRatio="xMidYMid slice"></svg>
+<div class="copy">
 <p class="slogan">{e(t['slogan'])}</p>
 <h1>{e(t['h1'])}</h1>
 <p class="lead">{e(t['lead'])}</p>
 <div class="ctas"><a class="btn btn-gold btn-lg" href="{offer}">{e(t['offer'])}</a><a class="btn btn-wa btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_ICON.format(s=22)}{e(t['waText'])}</a></div>
-<div class="hs wait">
-{house}
-<div class="hs-steps"><span class="s1">{e(ht[0])}</span><span class="s2">{e(ht[1])}</span><span class="s3">{e(ht[2])}</span><button type="button" class="hs-replay" aria-label="{e(ht[3])}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e6c877" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button></div>
 </div>
-</div></section>
+<div class="phase" aria-hidden="true">
+<div class="phase-row">{''.join('<span>' + e(x) + '</span>' for x in ht[:4])}<button type="button" class="ctl-pause" aria-pressed="false" title="{e(ht[5])}">❚❚</button><button type="button" class="ctl-replay" title="{e(ht[6])}">↺</button></div>
+<div class="phase-bar"><i></i></div>
+</div>
+</section>
 
 <section id="arbeiten" class="pad bg2"><div class="wrap">
 <h2 class="sec">{e(t['worksTitle'])}</h2>
@@ -239,10 +240,12 @@ def home_page(lang):
 <div class="lb-nav"><button type="button" class="btn btn-line lb-prev">← {e(t['prev'])}</button><button type="button" class="btn btn-line lb-next">{e(t['next'])} →</button></div>
 </div></div>
 <script src="{p}assets/site.js" defer></script>
+<script src="{p}assets/hero/kit.js" defer></script>
+<script src="{p}assets/hero/scene.js" defer></script>
 </body>
 </html>
 '''
-    return page, head(page, lang, m['title'], m['desc'], HOUSE_CSS + MAP_CSS) + body
+    return page, head(page, lang, m['title'], m['desc'], MAP_CSS) + body
 
 
 def offer_page(lang):
@@ -357,7 +360,7 @@ def legal_page(kind):
 <h2>Angaben gemäß § 5 DDG</h2>
 <p>Matthias Entrümpelungen &amp; Dienstleistungen<br>Inhaber: {PH('Vor- und Nachname')}<br>{PH('Straße und Hausnummer')}<br>{PH('PLZ Ort')}<br>Deutschland</p>
 <h2>Kontakt</h2>
-<p>Telefon / WhatsApp: <a href="{TEL}">{PHONE}</a><br>E-Mail: {PH('E-Mail-Adresse')}</p>
+<p>Telefon / WhatsApp: <a href="{TEL}">{PHONE}</a><br>E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
 <h2>Umsatzsteuer</h2>
 <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: {PH('USt-IdNr., falls vorhanden')}<br>Steuernummer: {PH('Steuernummer, falls keine USt-IdNr.')}</p>
 <h2>Gewerbe</h2>
@@ -375,7 +378,7 @@ def legal_page(kind):
         content = f'''<h1>Datenschutzerklärung</h1>
 <p class="note">Entwurf: Die markierten Felder müssen ausgefüllt und der Text vor der Veröffentlichung geprüft werden, besonders sobald Formular-Versand (Server/Automatisierung) und Hosting feststehen.</p>
 <h2>1. Verantwortlicher</h2>
-<p>Matthias Entrümpelungen &amp; Dienstleistungen, Inhaber {PH('Vor- und Nachname')}, {PH('Straße und Hausnummer')}, {PH('PLZ Ort')}<br>Telefon / WhatsApp: {PHONE}, E-Mail: {PH('E-Mail-Adresse')}</p>
+<p>Matthias Entrümpelungen &amp; Dienstleistungen, Inhaber {PH('Vor- und Nachname')}, {PH('Straße und Hausnummer')}, {PH('PLZ Ort')}<br>Telefon / WhatsApp: {PHONE}, E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
 <h2>2. Hosting und Server-Logdateien</h2>
 <p>Diese Website wird bei {PH('Hosting-Anbieter, derzeit GitHub Pages (GitHub Inc., USA)')} betrieben. Beim Aufruf werden technisch notwendige Daten (IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser) vom Anbieter verarbeitet, um die Website auszuliefern und abzusichern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren Betrieb).</p>
 <h2>3. Keine Cookies, kein Tracking</h2>

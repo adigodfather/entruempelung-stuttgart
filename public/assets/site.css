@@ -253,3 +253,27 @@ section.pad{padding:72px 0}
   .of-aside{flex-basis:100%}
   .of-done{padding:28px 18px}
 }
+
+/* Startseite: Animation „Das Team im Einsatz“ (Vollbild) */
+.hero-a{position:relative;height:calc(100svh - 69px);min-height:560px;overflow:hidden;background:#070b16}
+.hero-a>svg{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .3s}
+.hero-a .copy{position:absolute;left:0;top:0;bottom:0;width:min(40%,560px);padding:5vh 0 0 max(28px,4vw);display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,rgba(7,11,22,.88) 0%,rgba(7,11,22,.6) 70%,rgba(7,11,22,0) 100%);padding-right:60px}
+.hero-a h1{font-size:clamp(30px,3.4vw,54px);line-height:1.1;margin:0}
+.hero-a .lead{margin:16px 0 0;text-align:left;font-size:clamp(16px,1.3vw,20px);max-width:460px}
+.hero-a .ctas{justify-content:flex-start;margin:26px 0 0}
+.phase{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(560px,92%)}
+.phase-row{display:flex;gap:6px;background:rgba(7,9,15,.82);border:1px solid rgba(201,162,74,.5);border-radius:999px;padding:5px;align-items:center}
+.phase span{padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px;color:#b9c2d0;transition:background .3s,color .3s;white-space:nowrap}
+.phase span.on{background:#c9a24a;color:#0a1222}
+.phase button{width:34px;height:34px;border-radius:50%;border:1px solid #c9a24a;background:none;color:#e6c877;cursor:pointer;font-size:12px}
+.phase-bar{width:100%;height:3px;background:rgba(201,162,74,.25);border-radius:3px;overflow:hidden}
+.phase-bar i{display:block;height:100%;width:0;background:#c9a24a}
+@media (max-width:1180px) and (min-aspect-ratio:5/4){.hero-a .copy{width:46%}}
+@media (max-aspect-ratio:5/4){
+  .hero-a .copy{width:100%;bottom:auto;padding:22px 18px 40px;background:linear-gradient(180deg,rgba(7,11,22,.92) 0%,rgba(7,11,22,.7) 70%,rgba(7,11,22,0) 100%);text-align:center;align-items:center}
+  .hero-a .lead{text-align:center;margin-left:auto;margin-right:auto}
+  .phase{bottom:12px}.phase span{padding:7px 9px;font-size:12px}.phase button{display:none}
+}
+
+@media (max-width:760px){.hero-a{height:calc(100svh - 65px - 76px);min-height:520px}.hero-a .ctas{display:none}.hero-a .slogan{margin-bottom:8px}}
+.hero-a .slogan{text-align:inherit}
