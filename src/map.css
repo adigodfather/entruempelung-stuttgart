@@ -1,0 +1,5 @@
+
+
+.mp .pulse{transform-box:fill-box;transform-origin:center;animation:mpP 3s ease-out infinite}
+@keyframes mpP{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mp .pulse{animation:none;opacity:0}}

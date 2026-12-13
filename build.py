@@ -1,0 +1,424 @@
+#!/usr/bin/env python3
+"""Erzeugt die statischen HTML-Seiten in public/ (DE / EN / RO).
+
+Aufruf:  python3 build.py
+Optional: N8N_WEBHOOK_URL=https://... python3 build.py   (schreibt die Adresse in public/assets/config.js)
+
+Nur Python-Standardbibliothek, keine weiteren Abhängigkeiten.
+"""
+import html
+import json
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / 'src'
+OUT = ROOT / 'public'
+TX = json.loads((SRC / 'texts.json').read_text(encoding='utf-8'))
+SITE, OFFER, AREA = TX['site'], TX['offer'], TX['area']
+HOUSE_SVG = (SRC / 'house.svg').read_text(encoding='utf-8')
+MAP_SVG = (SRC / 'map.svg').read_text(encoding='utf-8')
+HOUSE_CSS = (SRC / 'house.css').read_text(encoding='utf-8')
+MAP_CSS = (SRC / 'map.css').read_text(encoding='utf-8')
+
+PHONE = '+49 176 41682227'
+WA = 'https://wa.me/4917641682227'
+TEL = 'tel:+4917641682227'
+DOMAIN = 'entrümpelungstuttgart.com'
+LANGS = ['de', 'en', 'ro']
+NAMES = {'de': 'Deutsch', 'en': 'English', 'ro': 'Română'}
+# Seitenpfade je Sprache (relativ zum Wurzelordner der Website)
+PATHS = {
+    'de': {'home': '', 'offer': 'angebot/'},
+    'en': {'home': 'en/', 'offer': 'en/quote/'},
+    'ro': {'home': 'ro/', 'offer': 'ro/oferta/'},
+}
+LEGAL = {'imp': 'impressum/', 'ds': 'datenschutz/'}
+
+e = html.escape
+
+FLAGS = {
+    'de': '<svg class="flag" viewBox="0 0 5 3" preserveAspectRatio="none" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#dd0000"/><rect y="2" width="5" height="1" fill="#ffce00"/></svg>',
+    'en': '<svg class="flag" viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0 L60 30 M60 0 L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0 L60 30 M60 0 L0 30" stroke="#c8102e" stroke-width="2"/><path d="M30 0 V30 M0 15 H60" stroke="#fff" stroke-width="10"/><path d="M30 0 V30 M0 15 H60" stroke="#c8102e" stroke-width="6"/></svg>',
+    'ro': '<svg class="flag" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="1" height="2" fill="#002b7f"/><rect x="1" width="1" height="2" fill="#fcd116"/><rect x="2" width="1" height="2" fill="#ce1126"/></svg>',
+}
+WA_ICON = '<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c.5 2 2 3.6 4 4.4l1.2-1.1 2 1-1 1.8c-3.4-.3-6.6-3.5-7-6.9l1.8-1 1 2z"/></svg>'
+PHONE_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a1222" stroke-width="2.2" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>'
+
+PAIRS = [  # Datei, DE, EN, RO
+    ('garage', 'Garage', 'Garage', 'Garaj'),
+    ('wohnzimmer', 'Wohnzimmer', 'Living room', 'Living'),
+    ('scheune', 'Scheune', 'Barn', 'Hambar'),
+    ('gewoelbekeller', 'Gewölbekeller', 'Vaulted cellar', 'Pivniță boltită'),
+    ('schlafzimmer', 'Schlafzimmer', 'Bedroom', 'Dormitor'),
+    ('kellerabteil', 'Kellerabteil', 'Storage cage', 'Boxă pivniță'),
+    ('arbeitszimmer', 'Arbeitszimmer', 'Home office', 'Birou'),
+    ('abstellraum', 'Abstellraum', 'Storage room', 'Cămară'),
+]
+
+HOUSE_T = {
+    'de': ['1 · Vorher: voll bis unters Dach', '2 · Sortiert, verpackt, abtransportiert', '3 · Nachher: besenrein übergeben', 'Nochmal abspielen', 'Animation: ein volles Haus wird ausgeräumt, die Gegenstände werden verpackt und abtransportiert, das Haus ist leer und sauber'],
+    'en': ['1 · Before: packed to the rafters', '2 · Sorted, packed, taken away', '3 · After: handed over broom-clean', 'Play again', 'Animation: a full house is cleared, items are packed and taken away, the house is empty and clean'],
+    'ro': ['1 · Înainte: plin până sub acoperiș', '2 · Sortat, ambalat, transportat', '3 · După: predat curat', 'Redă din nou', 'Animație: o casă plină este golită, obiectele sunt ambalate și transportate, casa rămâne goală și curată'],
+}
+MAP_T = {
+    'de': ['Karte von Deutschland mit Landkreisen: Einsatzgebiet im Umkreis von 150 km um Stuttgart', 'Landkreise in unserem Einsatzgebiet', '150 km um Stuttgart'],
+    'en': ['Map of Germany with districts: service area within 150 km of Stuttgart', 'Districts in our service area', '150 km around Stuttgart'],
+    'ro': ['Harta Germaniei cu districte: zona de lucru pe o rază de 150 km în jurul Stuttgartului', 'Districte din zona noastră', '150 km în jurul Stuttgartului'],
+}
+META = {
+    'de': {'title': 'Entrümpelung & Haushaltsauflösung Stuttgart | Entrümpelung Stuttgart',
+           'desc': 'Entrümpelung, Haushaltsauflösung, Keller- und Dachbodenräumung in Stuttgart und 150 km Umkreis. Schnelles Angebot per Formular oder WhatsApp.',
+           'otitle': 'Angebot anfordern | Entrümpelung Stuttgart', 'skip': 'Zum Inhalt springen', 'menu': 'Menü',
+           'lang': 'Sprache', 'imp': 'Impressum', 'legalNote': '', 'waShort': 'WhatsApp', 'callLabel': 'Anrufen'},
+    'en': {'title': 'House clearance Stuttgart | Entrümpelung Stuttgart',
+           'desc': 'House clearance, household removal, basement and attic clearing in Stuttgart and within 150 km. Quick quote via form or WhatsApp.',
+           'otitle': 'Request a quote | Entrümpelung Stuttgart', 'skip': 'Skip to content', 'menu': 'Menu',
+           'lang': 'Language', 'imp': 'Legal notice (Impressum)', 'legalNote': ' (DE)', 'waShort': 'WhatsApp', 'callLabel': 'Call'},
+    'ro': {'title': 'Debarasări Stuttgart | Entrümpelung Stuttgart',
+           'desc': 'Debarasări, desființări de gospodării, golire de pivnițe și poduri în Stuttgart și pe o rază de 150 km. Ofertă rapidă prin formular sau WhatsApp.',
+           'otitle': 'Solicită ofertă | Entrümpelung Stuttgart', 'skip': 'Sari la conținut', 'menu': 'Meniu',
+           'lang': 'Limba', 'imp': 'Date firmă (Impressum)', 'legalNote': ' (DE)', 'waShort': 'WhatsApp', 'callLabel': 'Sună'},
+}
+# Zusätzliche Texte für das Formular (Ergänzung zu texts.json)
+OFFER_EXTRA = {
+    'de': {'locale': 'de-DE', 'geoWait': 'Standort wird ermittelt …', 'geoFail': 'Standort nicht verfügbar, bitte Adresse eingeben', 'errPhone': 'Bitte eine gültige Telefonnummer angeben.',
+           'tooMany': 'nur die ersten 10 werden gesendet', 'tooBig': 'zu groß, einige Fotos wurden weggelassen', 'sending': 'Wird gesendet …',
+           'errSend': 'Die Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut oder schreiben Sie uns per WhatsApp.',
+           'waIntro': 'Hallo, ich möchte ein Angebot für eine Entrümpelung:', 'demoTitle': 'Fast geschafft!',
+           'demoSub': 'Bitte senden Sie Ihre Angaben jetzt per WhatsApp an uns. Die Nachricht ist schon vorbereitet, Fotos können Sie direkt im Chat anhängen.',
+           'demoBtn': 'Per WhatsApp senden', 'opt': 'optional', 'honeypot': 'Bitte leer lassen'},
+    'en': {'locale': 'en-GB', 'geoWait': 'Finding your location …', 'geoFail': 'Location not available, please enter the address', 'errPhone': 'Please enter a valid phone number.',
+           'tooMany': 'only the first 10 will be sent', 'tooBig': 'too large, some photos were left out', 'sending': 'Sending …',
+           'errSend': 'The request could not be sent. Please try again or message us on WhatsApp.',
+           'waIntro': 'Hello, I would like a quote for a clearance:', 'demoTitle': 'Almost done!',
+           'demoSub': 'Please send your details to us on WhatsApp now. The message is ready, and you can attach photos right in the chat.',
+           'demoBtn': 'Send on WhatsApp', 'opt': 'optional', 'honeypot': 'Please leave empty'},
+    'ro': {'locale': 'ro-RO', 'geoWait': 'Se caută locația …', 'geoFail': 'Locația nu e disponibilă, introduceți adresa', 'errPhone': 'Introduceți un număr de telefon valid.',
+           'tooMany': 'se trimit doar primele 10', 'tooBig': 'prea mari, unele poze au fost lăsate deoparte', 'sending': 'Se trimite …',
+           'errSend': 'Cererea nu a putut fi trimisă. Încercați din nou sau scrieți-ne pe WhatsApp.',
+           'waIntro': 'Bună ziua, aș dori o ofertă pentru o debarasare:', 'demoTitle': 'Aproape gata!',
+           'demoSub': 'Trimiteți-ne acum datele pe WhatsApp. Mesajul este deja pregătit, iar pozele le puteți atașa direct în chat.',
+           'demoBtn': 'Trimite pe WhatsApp', 'opt': 'opțional', 'honeypot': 'Lăsați gol'},
+}
+
+
+def rel(page, target):
+    """Relativer Link von Seite `page` zu `target` (beides Pfade wie 'en/quote/')."""
+    depth = page.count('/')
+    return ('../' * depth) + target if (('../' * depth) + target) else './'
+
+
+def head(page, lang, title, desc, extra_css=''):
+    p = rel(page, '')
+    return f'''<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07090f">
+<link rel="icon" href="{p}assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="{p}assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{p}assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{p}assets/site.css">
+{('<style>' + extra_css + '</style>') if extra_css else ''}
+</head>
+<body>
+'''
+
+
+def lang_switch(page, lang, targets):
+    m = META[lang]
+    items = ''.join(
+        f'<a href="{rel(page, targets[c])}" hreflang="{c}" lang="{c}">{FLAGS[c]}{NAMES[c]}</a>'
+        for c in LANGS if c != lang)
+    return (f'<div class="lng"><button type="button" aria-haspopup="true" aria-expanded="false" aria-label="{e(m["lang"])}: {NAMES[lang]}">'
+            f'{FLAGS[lang]}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e6c877" stroke-width="3" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
+            f'<div class="lngm">{items}</div></div>')
+
+
+def header(page, lang, targets, nav=True):
+    t, m = SITE[lang], META[lang]
+    home = rel(page, PATHS[lang]['home'])
+    navhtml = (f'<nav class="nav" aria-label="{e(m["menu"])}"><a href="{home}#arbeiten">{e(t["navWorks"])}</a>'
+               f'<a href="{home}#leistungen">{e(t["navServices"])}</a><a href="{home}#gebiet">{e(t["navArea"])}</a></nav>') if nav else '<span class="spacer"></span>'
+    return f'''<a class="skip" href="#inhalt">{e(m['skip'])}</a>
+<header class="hdr"><div class="wrap">
+<a class="logo" href="{home}" aria-label="Entrümpelung Stuttgart"><span>Entrümpelung</span><span>Stuttgart</span></a>
+{navhtml}
+<span class="spacer-m"></span>
+{lang_switch(page, lang, targets)}
+<a class="wa-pill" href="{WA}" target="_blank" rel="noopener">{WA_ICON.format(s=22)}<span><small>WhatsApp</small><b>{PHONE}</b></span></a>
+<a class="btn btn-gold" href="{rel(page, PATHS[lang]['offer'])}">{e(t['offer'])}</a>
+<a class="call-btn" href="{TEL}" aria-label="{e(m['callLabel'])} {PHONE}">{PHONE_ICON}</a>
+</div></header>
+'''
+
+
+def footer(page, lang, offer_bar=True):
+    t, m = SITE[lang], META[lang]
+    home = rel(page, PATHS[lang]['home'])
+    bar = (f'<div class="mbar"><a class="btn btn-gold" href="{rel(page, PATHS[lang]["offer"])}">{e(t["offer"])}</a>'
+           f'<a class="btn btn-wa" href="{WA}" target="_blank" rel="noopener">{WA_ICON.format(s=22)}<span>WhatsApp<b>{PHONE}</b></span></a></div>') if offer_bar else ''
+    return f'''<footer class="ftr"><div class="wrap">
+<div><a class="logo" href="{home}"><span>Entrümpelung</span><span>Stuttgart</span></a><p class="co">Matthias Entrümpelungen &amp; Dienstleistungen<br>{DOMAIN}</p></div>
+<div><p>WhatsApp / Tel.: <a href="{WA}" target="_blank" rel="noopener">{PHONE}</a></p><p>E-Mail: <span class="ph">[E-Mail-Adresse]</span></p></div>
+<div class="links"><a href="{rel(page, LEGAL['imp'])}" hreflang="de">{e(m['imp'])}</a><a href="{rel(page, LEGAL['ds'])}" hreflang="de">{e(t['privacy'])}{m['legalNote']}</a></div>
+</div></footer>
+{bar}
+'''
+
+
+def home_page(lang):
+    page = PATHS[lang]['home']
+    t, m, li = SITE[lang], META[lang], {'de': 1, 'en': 2, 'ro': 3}[lang]
+    ht, mt = HOUSE_T[lang], MAP_T[lang]
+    p = rel(page, '')
+    targets = {c: PATHS[c]['home'] for c in LANGS}
+    offer = rel(page, PATHS[lang]['offer'])
+    cards = ''.join(f'''<button type="button" class="wk" data-before="{p}assets/img/{f[0]}-vorher.jpg" data-after="{p}assets/img/{f[0]}-nachher.jpg" data-label="{e(f[li])}" aria-label="{e(f[li])}: {e(t['before'])} / {e(t['after'])}">
+<span class="pics"><img src="{p}assets/img/{f[0]}-vorher-klein.jpg" alt="" width="300" height="400" loading="lazy"><img src="{p}assets/img/{f[0]}-nachher-klein.jpg" alt="" width="300" height="400" loading="lazy"><span class="tag tag-b">{e(t['before'])}</span><span class="tag tag-a">{e(t['after'])}</span></span>
+<span class="cap"><span>{e(f[li])}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9a24a" stroke-width="2.2" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></button>''' for f in PAIRS)
+    services = ''.join(f'<li><span class="num">{i + 1}</span><span>{e(s)}</span></li>' for i, s in enumerate(t['services']))
+    groups = ''.join(f'<h3>{e(t["states"].get(g[0], g[0]))} · {len(g[1])}</h3><ul class="chips">' + ''.join(f'<li>{e(n)}</li>' for n in g[1]) + '</ul>' for g in AREA)
+    steps = ''.join(f'<li><span class="n">{i + 1}</span><span><b>{e(s[0])}</b><p>{e(s[1])}</p></span></li>' for i, s in enumerate(t['steps']))
+    house = HOUSE_SVG.replace('{aria}', e(ht[4]))
+    mp = MAP_SVG.replace('{aria}', e(mt[0]))
+    body = f'''{header(page, lang, targets)}
+<main id="inhalt">
+<section id="top" class="hero"><div class="wrap">
+<p class="slogan">{e(t['slogan'])}</p>
+<h1>{e(t['h1'])}</h1>
+<p class="lead">{e(t['lead'])}</p>
+<div class="ctas"><a class="btn btn-gold btn-lg" href="{offer}">{e(t['offer'])}</a><a class="btn btn-wa btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_ICON.format(s=22)}{e(t['waText'])}</a></div>
+<div class="hs wait">
+{house}
+<div class="hs-steps"><span class="s1">{e(ht[0])}</span><span class="s2">{e(ht[1])}</span><span class="s3">{e(ht[2])}</span><button type="button" class="hs-replay" aria-label="{e(ht[3])}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e6c877" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button></div>
+</div>
+</div></section>
+
+<section id="arbeiten" class="pad bg2"><div class="wrap">
+<h2 class="sec">{e(t['worksTitle'])}</h2>
+<p class="sub">{e(t['worksSub'])}</p>
+<div class="works">{cards}</div>
+</div></section>
+
+<section id="leistungen" class="pad"><div class="wrap">
+<h2 class="sec">{e(t['servicesTitle'])}</h2>
+<p class="sub">{e(t['servicesSub'])}</p>
+<ol class="services">{services}</ol>
+</div></section>
+
+<section id="gebiet" class="pad bg2"><div class="wrap area">
+<div class="mapcol"><div class="mp">{mp}
+<div class="map-legend"><span><span class="lg-in"></span>{e(mt[1])}</span><span><span class="lg-ring"></span>{e(mt[2])}</span></div></div></div>
+<div class="listcol">
+<h2 class="sec">{e(t['areaTitle'])}</h2>
+<p style="margin:0 0 22px;color:#d6dbe4;font-size:17px;line-height:1.55">{e(t['areaSub'])}</p>
+{groups}
+<p style="margin:8px 0 0;color:#b9c2d0;font-size:15px">{e(t['areaMore'])} <a href="{offer}">{e(t['offer'])} →</a></p>
+</div>
+</div></section>
+
+<section class="pad"><div class="wrap">
+<h2 class="sec" style="margin-bottom:30px">{e(t['stepsTitle'])}</h2>
+<ol class="steps">{steps}</ol>
+<div class="cta"><div><h2>{e(t['ctaTitle'])}</h2><p>{e(t['ctaSub'])}</p></div><a class="btn" href="{offer}">{e(t['offer'])} →</a></div>
+</div></section>
+</main>
+
+{footer(page, lang)}
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-labelledby="lb-t" data-before="{e(t['before'])}" data-after="{e(t['after'])}">
+<div class="lb-in">
+<div class="lb-top"><span class="lb-title"><span class="lb-t" id="lb-t" style="color:inherit;font-size:inherit;font-weight:inherit;margin:0"></span><span class="lb-n"></span></span><button type="button" class="lb-x" aria-label="{e(t['close'])}">×</button></div>
+<div class="ba"><img class="ba-a" alt=""><img class="ba-b" alt=""><div class="ba-line"></div><span class="t1">{e(t['before'])}</span><span class="t2">{e(t['after'])}</span>
+<input type="range" min="0" max="100" value="50" aria-label="{e(t['before'])} / {e(t['after'])}"></div>
+<div class="lb-nav"><button type="button" class="btn btn-line lb-prev">← {e(t['prev'])}</button><button type="button" class="btn btn-line lb-next">{e(t['next'])} →</button></div>
+</div></div>
+<script src="{p}assets/site.js" defer></script>
+</body>
+</html>
+'''
+    return page, head(page, lang, m['title'], m['desc'], HOUSE_CSS + MAP_CSS) + body
+
+
+def offer_page(lang):
+    page = PATHS[lang]['offer']
+    t = dict(OFFER[lang]); t.update(OFFER_EXTRA[lang]); t['lang'] = lang
+    st, m = SITE[lang], META[lang]
+    p = rel(page, '')
+    targets = {c: PATHS[c]['offer'] for c in LANGS}
+    chips = lambda key, vals: f'<div class="chipset" data-key="{key}" role="group">' + ''.join(f'<button type="button" data-v="{v}" aria-pressed="false">{e(l)}</button>' for v, l in vals) + '</div>'
+    yn = [('ja', t['yes']), ('nein', t['no'])]
+    apt = [('0', t['ground'])] + [(str(i), str(i)) for i in range(1, 13)] + [('more', t['more'])]
+    extras = ''.join(f'<div class="ex" data-i="{i}"><span>{e(x)}</span><span><button type="button" class="ex-dec" aria-label="− {e(x)}">−</button><span class="ex-n" aria-live="polite">0</span><button type="button" class="ex-inc" aria-label="+ {e(x)}">+</button></span></div>' for i, x in enumerate(t['extras']))
+    bar = ''.join(f'<li><small>{i + 1}/5</small>{e(s)}</li>' for i, s in enumerate(t['steps']))
+    wd = ''.join(f'<span>{e(w)}</span>' for w in t['wd'])
+    ds = rel(page, LEGAL['ds'])
+    consent = e(t['consent']).replace(e(t['consent'].split('(')[-1].rstrip(')')), f'<a href="{ds}" target="_blank">{e(t["consent"].split("(")[-1].rstrip(")"))}</a>')
+    tjson = json.dumps(t, ensure_ascii=False).replace('</', '<\\/')
+    body = f'''{header(page, lang, targets, nav=False)}
+<main id="inhalt" class="of"><div class="wrap">
+<h1>{e(t['title'])}</h1>
+<p class="sub" style="margin-bottom:24px">{e(t['sub'])}</p>
+<div class="of-flow">
+<ol class="bar" aria-label="{e(t['progress'])}">{bar}</ol>
+<div class="of-grid">
+<form id="of" class="of-card" novalidate>
+<section data-step="0">
+<h2>{e(t['q1'])}</h2>
+<div class="types">
+<button type="button" class="type" data-v="haus" aria-pressed="false"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#c9a24a" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M8 30 L32 10 L56 30"/><path d="M14 26 V54 H50 V26"/><rect x="27" y="38" width="10" height="16"/><rect x="18" y="32" width="8" height="8"/><rect x="38" y="32" width="8" height="8"/></svg>{e(t['house'])}</button>
+<button type="button" class="type" data-v="wohnung" aria-pressed="false"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#c9a24a" stroke-width="3" aria-hidden="true"><rect x="14" y="6" width="36" height="52"/><path d="M22 14h6M36 14h6M22 24h6M36 24h6M22 34h6M36 34h6"/><rect x="28" y="44" width="8" height="14"/></svg>{e(t['flat'])}</button>
+</div>
+</section>
+<section data-step="1" hidden>
+<div data-show="haus">
+<h2>{e(t['hFloors'])}</h2>
+{chips('floors', [('1', '1'), ('2', '2'), ('3', '3'), ('4+', '4+')])}
+<h2>{e(t['hExtras'])}</h2>
+<p class="hint">{e(t['hExtrasHint'])}</p>
+<div class="extras">{extras}</div>
+</div>
+<div data-show="wohnung">
+<h2>{e(t['fFloor'])}</h2>
+{chips('apt', apt)}
+<label class="more-wrap" hidden>{e(t['moreLabel'])}<input class="fld" type="number" name="more" min="13" max="60" inputmode="numeric"></label>
+<h2>{e(t['lift'])}</h2>
+{chips('lift', yn)}
+</div>
+<h2>{e(t['park'])}</h2>
+{chips('park', yn)}
+</section>
+<section data-step="2" hidden>
+<h2>{e(t['q4'])}</h2>
+<div class="fields">
+<label>{e(t['name'])} *<input class="fld" type="text" name="name" autocomplete="name" required maxlength="120"></label>
+<label>{e(t['phone'])} *<input class="fld" type="tel" name="phone" autocomplete="tel" inputmode="tel" required maxlength="40"></label>
+<label class="full">{e(t['place'])} *<input class="fld" type="text" name="place" autocomplete="street-address" required maxlength="200"></label>
+</div>
+<label class="hp" aria-hidden="true">{e(t['honeypot'])}<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+<button type="button" class="geo-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e6c877" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>{e(t['geoBtn'])}</button>
+</section>
+<section data-step="3" hidden>
+<h2>{e(t['q5'])}</h2>
+<p class="hint">{e(t['q5hint'])}</p>
+<div class="cal">
+<div class="cal-h"><button type="button" class="cal-prev" aria-label="{e(t['prevMonth'])}">‹</button><span class="cal-m" aria-live="polite"></span><button type="button" class="cal-next" aria-label="{e(t['nextMonth'])}">›</button></div>
+<div class="cal-w" aria-hidden="true">{wd}</div>
+<div class="cal-d"></div>
+</div>
+<button type="button" class="flex-btn" aria-pressed="false">{e(t['flexible'])}</button>
+</section>
+<section data-step="4" hidden>
+<h2>{e(t['q6'])} <span style="font-weight:400;color:#b9c2d0;font-size:15px">({e(t['opt'])})</span></h2>
+<p class="hint">{e(t['q6hint'])}</p>
+<label class="drop"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#c9a24a" stroke-width="1.8" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg><b>{e(t['photos'])}</b><span class="ph-info">{e(t['noPhotos'])}</span><input type="file" name="photos" accept="image/*" multiple></label>
+<label class="consent"><input type="checkbox" name="consent" required><span>{consent} *</span></label>
+</section>
+<p class="of-err" role="alert" hidden></p>
+<a class="btn btn-wa of-err-wa" href="{WA}" target="_blank" rel="noopener" hidden>{WA_ICON.format(s=20)}WhatsApp</a>
+<div class="of-nav"><button type="button" class="btn btn-line of-back" hidden>← {e(t['back'])}</button><span class="spacer"></span><button type="submit" class="btn btn-gold of-fwd">{e(t['next'])} →</button></div>
+</form>
+<aside class="of-aside"><h2>{e(t['summary'])}</h2><dl class="sum"></dl>
+<p>{e(t['asideWa'])} <a href="{WA}" target="_blank" rel="noopener">{PHONE}</a></p></aside>
+</div>
+</div>
+<section class="of-done" hidden>
+<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#c9a24a" stroke-width="2" aria-hidden="true" style="margin:0 auto"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3 3 7-7"/></svg>
+<div class="done-ok"><h2 tabindex="-1">{e(t['thanks'])}</h2><p>{e(t['thanksSub'])}</p></div>
+<div class="done-demo" hidden><h2 tabindex="-1">{e(t['demoTitle'])}</h2><p>{e(t['demoSub'])}</p></div>
+<div class="btns"><a class="btn btn-wa btn-lg done-wa" href="{WA}" target="_blank" rel="noopener">{WA_ICON.format(s=22)}{e(t['demoBtn'])}</a><a class="btn btn-line" href="{rel(page, PATHS[lang]['home'])}">{e(t['home'])}</a></div>
+</section>
+</div></main>
+{footer(page, lang, offer_bar=False)}
+<script type="application/json" id="of-t">{tjson}</script>
+<script src="{p}assets/config.js"></script>
+<script src="{p}assets/angebot.js" defer></script>
+</body>
+</html>
+'''
+    return page, head(page, lang, m['otitle'], m['desc']) + body
+
+
+PH = lambda s: f'<span class="ph">[{e(s)}]</span>'
+
+
+def legal_page(kind):
+    page = LEGAL[kind]
+    targets = {c: PATHS[c]['home'] for c in LANGS}
+    if kind == 'imp':
+        title = 'Impressum'
+        content = f'''<h1>Impressum</h1>
+<p class="note">Entwurf: Die markierten Felder müssen vor der Veröffentlichung mit den echten Firmendaten ausgefüllt werden.</p>
+<h2>Angaben gemäß § 5 DDG</h2>
+<p>Matthias Entrümpelungen &amp; Dienstleistungen<br>Inhaber: {PH('Vor- und Nachname')}<br>{PH('Straße und Hausnummer')}<br>{PH('PLZ Ort')}<br>Deutschland</p>
+<h2>Kontakt</h2>
+<p>Telefon / WhatsApp: <a href="{TEL}">{PHONE}</a><br>E-Mail: {PH('E-Mail-Adresse')}</p>
+<h2>Umsatzsteuer</h2>
+<p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: {PH('USt-IdNr., falls vorhanden')}<br>Steuernummer: {PH('Steuernummer, falls keine USt-IdNr.')}</p>
+<h2>Gewerbe</h2>
+<p>Gewerbeanmeldung bei: {PH('zuständiges Gewerbeamt / Stadt')}</p>
+<h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+<p>{PH('Vor- und Nachname')}, Anschrift wie oben</p>
+<h2>Verbraucherstreitbeilegung</h2>
+<p>Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+<h2>Haftung für Inhalte und Links</h2>
+<p>Die Inhalte dieser Website wurden mit Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität können wir jedoch keine Gewähr übernehmen. Für Inhalte externer Links sind ausschließlich deren Betreiber verantwortlich.</p>
+<h2>Bildnachweis</h2>
+<p>Fotos: eigene Aufnahmen von Matthias Entrümpelungen &amp; Dienstleistungen.</p>'''
+    else:
+        title = 'Datenschutzerklärung'
+        content = f'''<h1>Datenschutzerklärung</h1>
+<p class="note">Entwurf: Die markierten Felder müssen ausgefüllt und der Text vor der Veröffentlichung geprüft werden, besonders sobald Formular-Versand (Server/Automatisierung) und Hosting feststehen.</p>
+<h2>1. Verantwortlicher</h2>
+<p>Matthias Entrümpelungen &amp; Dienstleistungen, Inhaber {PH('Vor- und Nachname')}, {PH('Straße und Hausnummer')}, {PH('PLZ Ort')}<br>Telefon / WhatsApp: {PHONE}, E-Mail: {PH('E-Mail-Adresse')}</p>
+<h2>2. Hosting und Server-Logdateien</h2>
+<p>Diese Website wird bei {PH('Hosting-Anbieter, derzeit GitHub Pages (GitHub Inc., USA)')} betrieben. Beim Aufruf werden technisch notwendige Daten (IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser) vom Anbieter verarbeitet, um die Website auszuliefern und abzusichern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren Betrieb).</p>
+<h2>3. Keine Cookies, kein Tracking</h2>
+<p>Wir setzen keine Cookies, keine Analyse- oder Werbedienste ein. Schriftarten werden von unserem eigenen Server geladen, es werden keine Daten an Google Fonts übertragen.</p>
+<h2>4. Angebotsformular</h2>
+<p>Wenn Sie das Formular nutzen, verarbeiten wir Ihre Angaben zum Objekt, Ihren Namen, Ihre Telefonnummer, Adresse bzw. Ort, auf Wunsch Ihren Standort (GPS), Ihren Wunschtermin und die Fotos, die Sie hochladen. Zweck ist die Erstellung eines Angebots und die Kontaktaufnahme mit Ihnen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) sowie Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO für Fotos und Standort. Die Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen.</p>
+<p>Die Anfrage wird an {PH('Dienstleister für die Formularverarbeitung, z. B. eigener n8n-Server, und Benachrichtigung per Telegram')} übermittelt. {PH('Angaben zu Auftragsverarbeitung und ggf. Übermittlung in Drittländer')}</p>
+<p>Wir löschen Ihre Daten, wenn sie für den Zweck nicht mehr benötigt werden; kommt ein Auftrag zustande, gelten die gesetzlichen Aufbewahrungsfristen (z. B. 6 bzw. 10 Jahre für Geschäftsunterlagen).</p>
+<h2>5. Kontakt per WhatsApp oder Telefon</h2>
+<p>Wenn Sie uns über WhatsApp schreiben, verarbeitet die WhatsApp Ireland Ltd. (Meta) Ihre Daten nach deren eigenen Datenschutzbestimmungen; dabei kann eine Übermittlung in die USA erfolgen. Wir nutzen Ihre Nachrichten nur zur Bearbeitung Ihrer Anfrage. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Alternativ erreichen Sie uns telefonisch.</p>
+<h2>6. Ihre Rechte</h2>
+<p>Sie haben das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21 DSGVO). Wenden Sie sich dazu an die oben genannten Kontaktdaten.</p>
+<p>Sie können sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel beim Landesbeauftragten für den Datenschutz und die Informationsfreiheit Baden-Württemberg.</p>
+<h2>7. Stand</h2>
+<p>{PH('Datum')}</p>'''
+    body = f'''{header(page, 'de', targets, nav=False)}
+<main id="inhalt" class="legal">{content}</main>
+{footer(page, 'de')}
+<script src="{rel(page, '')}assets/site.js" defer></script>
+</body>
+</html>
+'''
+    return page, head(page, 'de', title + ' | Entrümpelung Stuttgart', title) + body
+
+
+FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a1222"/><path d="M12 30 L32 13 L52 30" fill="none" stroke="#c9a24a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="32" y="55" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="28" fill="#f3ebdd">E</text></svg>'
+
+
+def main():
+    pages = [home_page(l) for l in LANGS] + [offer_page(l) for l in LANGS] + [legal_page('imp'), legal_page('ds')]
+    for path, doc in pages:
+        f = OUT / path / 'index.html'
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(doc, encoding='utf-8')
+    (OUT / 'assets' / 'favicon.svg').write_text(FAVICON, encoding='utf-8')
+    hook = os.environ.get('N8N_WEBHOOK_URL', '').strip()
+    cfg = OUT / 'assets' / 'config.js'
+    if hook or not cfg.exists():
+        cfg.write_text('// Adresse des n8n-Webhooks für das Angebotsformular. Leer = Testbetrieb (Versand per WhatsApp).\n'
+                       f'window.ANGEBOT_WEBHOOK = {json.dumps(hook)};\n', encoding='utf-8')
+    (OUT / '.nojekyll').write_text('', encoding='utf-8')
+    print('Erzeugt:', ', '.join('/' + p for p, _ in pages))
+
+
+if __name__ == '__main__':
+    main()
