@@ -11,6 +11,9 @@ import html
 import json
 import os
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'src'))
+from pkg_icons import ICONS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
@@ -194,8 +197,7 @@ def home_page(lang):
     cards = ''.join(f'''<button type="button" class="wk" data-before="{p}assets/img/{f[0]}-vorher.jpg" data-after="{p}assets/img/{f[0]}-nachher.jpg" data-label="{e(f[li])}" aria-label="{e(f[li])}: {e(t['before'])} / {e(t['after'])}">
 <span class="pics"><img src="{p}assets/img/{f[0]}-vorher-klein.jpg" alt="" width="300" height="400" loading="lazy"><img src="{p}assets/img/{f[0]}-nachher-klein.jpg" alt="" width="300" height="400" loading="lazy"><span class="tag tag-b">{e(t['before'])}</span><span class="tag tag-a">{e(t['after'])}</span></span>
 <span class="cap"><span>{e(f[li])}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9a24a" stroke-width="2.2" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></button>''' for f in PAIRS)
-    PKG_IMG = ['wohnzimmer-vorher.jpg', 'garage-vorher.jpg', 'scheune-vorher.jpg', 'rueckbau.svg', 'arbeitszimmer-nachher.jpg', 'extras.svg']
-    services = ''.join(f'''<li class="pkg"><div class="pkg-img"><img src="{p}assets/img/{PKG_IMG[i]}" alt="" width="400" height="300" loading="lazy"><span class="pkg-n">{i + 1:02d}</span></div>
+    services = ''.join(f'''<li class="pkg"><div class="pkg-ico"><svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">{ICONS[i]}</svg><span class="pkg-n">{i + 1:02d}</span></div>
 <div class="pkg-body"><h3>{e(k[0])}</h3><p>{e(k[1])}</p><ul>''' + ''.join(f'<li>{e(x)}</li>' for x in k[2]) + '</ul></div></li>' for i, k in enumerate(t['packages']))
     groups = (f'<h3>{e(t["citiesTitle"])}</h3><ul class="chips cities">' + ''.join(f'<li>{e(n)}</li>' for n in t['cities']) + '</ul>'
               f'<p class="more-places">{e(t["citiesMore"])}</p>')

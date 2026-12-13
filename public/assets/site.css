@@ -328,3 +328,9 @@ section.pad{padding:72px 0}
 @media (prefers-reduced-motion:reduce){.pkg,.pkg-img img{transition:none}}
 .chips.cities li{font-size:15px;padding:6px 14px;font-weight:600}
 .more-places{margin:0 0 14px;font-size:16px;font-weight:600;color:var(--gold2)}
+.pkg-ico{position:relative;display:flex;align-items:center;justify-content:center;height:170px;background:radial-gradient(circle at 50% 55%,#fff 0,#f6efe2 55%,#efe5d3 100%)}
+.pkg-ico svg{width:96px;height:96px;transition:transform .35s}
+.pkg:hover .pkg-ico svg{transform:scale(1.08) translateY(-3px)}
+.pkg-ico .pkg-n{left:16px;top:16px}
+@media (max-width:760px){.pkg-ico{height:140px}.pkg-ico svg{width:84px;height:84px}}
+@media (prefers-reduced-motion:reduce){.pkg-ico svg{transition:none}}
