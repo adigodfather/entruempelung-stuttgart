@@ -211,7 +211,6 @@ def home_page(lang):
 <div class="copy">
 <p class="slogan">{e(t['slogan'])}</p>
 <h1>{e(t['h1'])}</h1>
-<p class="lead">{e(t['lead'])}</p>
 <div class="ctas"><a class="btn btn-gold btn-lg" href="{offer}">{e(t['offer'])}</a><a class="btn btn-wa btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_ICON.format(s=22)}{e(t['waText'])}</a></div>
 </div>
 <div class="phase" aria-hidden="true">

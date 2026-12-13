@@ -334,3 +334,7 @@ section.pad{padding:72px 0}
 .pkg-ico .pkg-n{left:16px;top:16px}
 @media (max-width:760px){.pkg-ico{height:140px}.pkg-ico svg{width:84px;height:84px}}
 @media (prefers-reduced-motion:reduce){.pkg-ico svg{transition:none}}
+
+/* Telefon: kompakter Kopf, Animation so groß wie möglich */
+@media (max-aspect-ratio:5/4){.hero-a .copy{padding-bottom:18px}}
+@media (max-width:760px){.hero-a h1{font-size:27px}.hero-a .copy{padding-top:16px}.phase{bottom:8px;gap:6px}.phase span{padding:6px 9px}}

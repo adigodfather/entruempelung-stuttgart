@@ -14,6 +14,10 @@
   var HL = 380, HR = 1120, DOOR = 1120, VAN_X = 1236, STREET = 700;
   var STAIRS = { 1: { top: [1000, 700], bot: [860, 860] }, 2: { top: [420, 500], bot: [560, 700] }, 3: { top: [600, 300], bot: [740, 500] } };
   var ROOF_PEAK = 40, ROOF_L = 330, ROOF_R = 1170;
+  // Hochformat (Telefon): L-förmiger Weg, der Wagen parkt vor dem Haus auf einer Straße darunter
+  function portrait() { var w = svg.clientWidth || window.innerWidth, h = svg.clientHeight || window.innerHeight; return w / h < 1.25; }
+  var MOBILE = portrait(), ROAD = 920, PARK = 1170, VAN_Y = STREET;
+  if (MOBILE) { VAN_X = 1205; VAN_Y = 990; }
 
   var defs = el('defs', {}, svg);
   function grad(id, stops, vertical) {
@@ -65,10 +69,20 @@
   // Boden: Erde mit Keller-Ausschnitt, Straße
   el('rect', { x: -3000, y: 700, width: 7000, height: 2000, fill: LIGHT ? '#8a7458' : '#141c2c' }, svg);
   el('rect', { x: -3000, y: 700, width: 7000, height: 14, fill: LIGHT ? '#6f9a4f' : '#2a3b2a' }, svg);
-  el('rect', { x: 1130, y: 700, width: 3000, height: 70, fill: LIGHT ? '#5c6470' : '#1c2433' }, svg);
-  for (i = 0; i < 12; i++) el('rect', { x: 1180 + i * 90, y: 732, width: 46, height: 5, fill: '#c9a24a', opacity: .35 }, svg);
   var dirt = el('g', { fill: LIGHT ? '#76624a' : '#1a2335' }, svg);
   for (i = 0; i < 70; i++) el('circle', { cx: -1500 + Math.random() * 3600, cy: 780 + Math.random() * 400, r: Math.random() * 6 + 2 }, dirt);
+  var ASPH = LIGHT ? '#5c6470' : '#1c2433';
+  if (!MOBILE) {
+    el('rect', { x: 1130, y: 700, width: 3000, height: 70, fill: ASPH }, svg);
+    for (i = 0; i < 12; i++) el('rect', { x: 1180 + i * 90, y: 732, width: 46, height: 5, fill: '#c9a24a', opacity: .35 }, svg);
+  } else {
+    // Gehweg von der Haustür hinunter, dann die Straße quer vor dem Haus
+    el('rect', { x: 1166, y: 700, width: 78, height: ROAD - 700, fill: LIGHT ? '#b9ad98' : '#2a3346' }, svg);
+    for (i = 0; i < 6; i++) el('rect', { x: 1166, y: 735 + i * 32, width: 78, height: 3, fill: LIGHT ? '#9c907b' : '#222a3a' }, svg);
+    el('rect', { x: -3000, y: ROAD, width: 7000, height: 84, fill: ASPH }, svg);
+    el('rect', { x: -3000, y: ROAD, width: 7000, height: 6, fill: LIGHT ? '#b9ad98' : '#2a3346' }, svg);
+    for (i = 0; i < 40; i++) el('rect', { x: -1600 + i * 90, y: ROAD + 46, width: 46, height: 5, fill: '#c9a24a', opacity: .4 }, svg);
+  }
 
   // Haus: Innenräume (schmutzig / sauber), Wände, Dach
   var house = el('g', {}, svg);
@@ -206,6 +220,7 @@
   var vdoor = R(vb, -4, -146, 12, 112, '#e2d6bd', { stroke: '#c9a24a', 'stroke-width': 2 });
   [40, 250].forEach(function (x) { C(vb, x, -26, 26, '#0a1222', { stroke: '#c9a24a', 'stroke-width': 5 }); C(vb, x, -26, 9, '#c9a24a'); });
   var vanLight = el('path', { d: 'M306 -66 l300 -40 v90z', fill: '#ffe7a8', opacity: .12 }, vb);
+  if (MOBILE) [vt, vt2].forEach(function (t) { t.setAttribute('x', -105); t.setAttribute('transform', 'scale(-1,1)'); });
 
   // Team
   var people = [
@@ -225,12 +240,13 @@
       else { var s0 = STAIRS[1]; pts.push([s0.bot[0], FL[0]]); pts.push([s0.top[0], FL[1]]); cx = s0.top[0]; cf = 1; }
     }
     pts.push([DOOR + 30, STREET]); pts.push([VAN_X, STREET]);
+    if (MOBILE) pts.push([VAN_X, VAN_Y]);
     return pts;
   }
   var T0 = 3.0, SPEED = 620, CARRY = 540;
   var assign = [[0, 4, 8, 12, 1], [5, 9, 13, 2, 6], [10, 14, 3, 7, 11, 15]];
   // Reihenfolge: Dachboden zuerst verteilt; Gegenstände so wählen, dass Wege abwechslungsreich sind
-  var paths = people.map(function (p, i) { return new K.Path().start(T0 + i * .45, VAN_X, STREET); });
+  var paths = people.map(function (p, i) { return new K.Path().start(T0 + i * .45, VAN_X, VAN_Y); });
   ITEMS.forEach(function (it) { it.tPick = 1e9; });
   var drops = [];
   assign.forEach(function (list, wi) {
@@ -238,7 +254,6 @@
     list.forEach(function (ii) {
       var it = ITEMS[ii], back = routeToVan(it.f, it.x), go = back.slice(0, -1).reverse();
       go.push([it.x - 30, FL[it.f]]);
-      P0.to(DOOR + 30, STREET, SPEED);
       go.forEach(function (pt) { P0.to(pt[0], pt[1], SPEED); });
       it.tPick = P0.t; P0.wait(.45, 'idle');
       back.forEach(function (pt) { P0.to(pt[0], pt[1], CARRY, 'carry'); });
@@ -303,8 +318,13 @@
     });
     lampGlow.setAttribute('opacity', seg(t, cleanEnd - .5, cleanEnd + 1.5));
     // Transporter
-    var vx = t < VAN_OUT[0] ? lerp(1900, VAN_X + 14, ease(seg(t, VAN_IN[0], VAN_IN[1]))) : lerp(VAN_X + 14, 2300, ease(seg(t, VAN_OUT[0], VAN_OUT[1])));
-    van.setAttribute('transform', 'translate(' + vx.toFixed(1) + ',' + (STREET + 66) + ')');
+    if (MOBILE) {
+      var mx = t < VAN_OUT[0] ? lerp(2100, PARK, ease(seg(t, VAN_IN[0], VAN_IN[1]))) : lerp(PARK, -900, ease(seg(t, VAN_OUT[0], VAN_OUT[1])));
+      van.setAttribute('transform', 'translate(' + mx.toFixed(1) + ',' + VAN_Y + ') scale(-1,1)');
+    } else {
+      var vx = t < VAN_OUT[0] ? lerp(1900, VAN_X + 14, ease(seg(t, VAN_IN[0], VAN_IN[1]))) : lerp(VAN_X + 14, 2300, ease(seg(t, VAN_OUT[0], VAN_OUT[1])));
+      van.setAttribute('transform', 'translate(' + vx.toFixed(1) + ',' + (STREET + 66) + ')');
+    }
     var doorOpen = t > VAN_IN[1] && t < VAN_OUT[0] - .2;
     vdoor.setAttribute('transform', doorOpen ? 'translate(-4,0) scale(.2,1)' : '');
     vanLight.setAttribute('opacity', 1 - day > .1 ? .12 : 0);
@@ -331,19 +351,19 @@
       vbx = [1600 - W, 900 - H * .84, W, H];
     }
     else {
-      // Hochformat: Szene (Haus + ganzer Transporter) unter den Text, über die Phasen-Leiste
-      var X0 = 300, X1 = 1590, Y0 = 20, Y1 = 905, cw = X1 - X0, ch = Y1 - Y0;
+      // Hochformat: Haus, Weg, Straße und ganzer Transporter zwischen Text und Phasen-Leiste
+      var X0 = 300, X1 = 1256, Y0 = 24, Y1 = 1008, cw = X1 - X0, ch = Y1 - Y0;
       var cp2 = hero.querySelector('.copy'), ph = hero.querySelector('.phase');
-      var top = cp2 ? cp2.offsetTop + cp2.offsetHeight - 24 : h * .4;
-      var bot = ph ? ph.offsetTop - 8 : h - 70;
-      if (bot - top < 140) top = bot - 140;
+      var top = cp2 ? cp2.offsetTop + cp2.offsetHeight - 14 : h * .3;
+      var bot = ph ? ph.offsetTop - 6 : h - 60;
+      if (bot - top < 160) top = bot - 160;
       var s = Math.min(w / cw, (bot - top) / ch), W2 = w / s, H2 = h / s;
       var cy = (Y0 + Y1) / 2 - ((top + bot) / 2) / s;
       vbx = [X0 + cw / 2 - W2 / 2, cy, W2, H2];
     }
     svg.setAttribute('viewBox', vbx.map(function (v) { return v.toFixed(1); }).join(' '));
   }
-  fit(); window.addEventListener('resize', fit);
+  fit(); window.addEventListener('resize', function () { if (portrait() !== MOBILE) location.reload(); else fit(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
   // Abspielen
