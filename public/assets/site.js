@@ -78,3 +78,36 @@
     if (e.key === 'ArrowRight' && e.target !== range) show(cur + 1);
   });
 })();
+
+/* Kennzahlen: zählen hoch, sobald sie sichtbar werden */
+(function () {
+  'use strict';
+  var box = document.querySelector('.facts');
+  if (!box) return;
+  var nums = Array.prototype.slice.call(box.querySelectorAll('[data-count]'));
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) return;
+  box.classList.add('anim');
+  nums.forEach(function (n) {
+    var m = n.dataset.count.match(/^(\d+)(.*)$/);
+    n.dataset.to = m ? m[1] : '0'; n.dataset.suf = m ? m[2] : n.dataset.count;
+    n.textContent = (m ? '0' : '') + n.dataset.suf;
+  });
+  function run() {
+    box.classList.add('in');
+    var t0 = performance.now(), dur = 1800;
+    function step(now) {
+      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      nums.forEach(function (n, i) {
+        var to = Number(n.dataset.to), d = Math.min(1, Math.max(0, (e * 1.15) - i * .05));
+        n.textContent = Math.max(k > 0 ? 1 : 0, Math.round(to * Math.min(1, d))) + n.dataset.suf;
+      });
+      if (k < 1) requestAnimationFrame(step); else nums.forEach(function (n) { n.textContent = n.dataset.count; });
+    }
+    requestAnimationFrame(step);
+  }
+  var io = new IntersectionObserver(function (es) {
+    if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); run(); }
+  }, { threshold: .4 });
+  io.observe(box);
+})();

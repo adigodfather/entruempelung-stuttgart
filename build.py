@@ -186,6 +186,7 @@ def home_page(lang):
 <span class="cap"><span>{e(f[li])}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9a24a" stroke-width="2.2" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></button>''' for f in PAIRS)
     services = ''.join(f'<li><span class="num">{i + 1}</span><span>{e(s)}</span></li>' for i, s in enumerate(t['services']))
     groups = ''.join(f'<h3>{e(t["states"].get(g[0], g[0]))} · {len(g[1])}</h3><ul class="chips">' + ''.join(f'<li>{e(n)}</li>' for n in g[1]) + '</ul>' for g in AREA)
+    facts = ''.join(f'<li><b data-count="{e(f[0])}">{e(f[0])}</b><span>{e(f[1])}</span></li>' for f in t['facts'])
     steps = ''.join(f'<li><span class="n">{i + 1}</span><span><b>{e(s[0])}</b><p>{e(s[1])}</p></span></li>' for i, s in enumerate(t['steps']))
     mp = MAP_SVG.replace('{aria}', e(mt[0]))
     body = f'''{header(page, lang, targets)}
@@ -204,7 +205,7 @@ def home_page(lang):
 </div>
 </section>
 
-<section class="facts" aria-label="{e(t['open247'])}"><div class="wrap"><ul>{''.join('<li><b>' + e(f[0]) + '</b><span>' + e(f[1]) + '</span></li>' for f in t['facts'])}</ul></div></section>
+<section class="facts" aria-label="{e(t['open247'])}"><div class="wrap"><ul>{facts}</ul></div></section>
 
 <section id="arbeiten" class="pad bg2"><div class="wrap">
 <h2 class="sec">{e(t['worksTitle'])}</h2>
