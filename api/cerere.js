@@ -153,6 +153,15 @@ export async function GET(request) {
       out.n8n = { status: r.status, antwort: t };
       out.webhookAktiv = /POST/i.test(t) ? 'ja (POST registriert)' : /not registered/i.test(t) ? 'NEIN: Workflow nicht veröffentlicht oder Pfad falsch' : 'unklar';
     } catch (e) { out.n8n = { fehler: String(e && e.message || e).slice(0, 200) }; }
+    // Probe-POST mit absichtlich leeren Daten: n8n prüft den Header und lehnt die Daten ab (kein Telegram, keine Tabelle)
+    try {
+      const c = cfg(), fd = new FormData();
+      fd.append('data', JSON.stringify({ diagnose: true }));
+      const r = await fetch(c.N8N_WEBHOOK_URL, { method: 'POST', body: fd, headers: { [c.N8N_HEADER_NAME]: c.N8N_HEADER_VALUE }, signal: AbortSignal.timeout(15000) });
+      const t = (await r.text()).slice(0, 300);
+      out.probePost = { status: r.status, antwort: t,
+        bedeutung: r.status === 400 ? 'OK: Header stimmt, n8n prüft die Daten' : r.status === 403 ? 'Header-Name oder -Wert passt nicht zum Credential' : r.status === 404 ? 'Webhook-Adresse falsch' : 'siehe Antwort' };
+    } catch (e) { out.probePost = { fehler: String(e && e.message || e).slice(0, 200) }; }
   }
   return json(out);
 }
