@@ -269,11 +269,15 @@
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (r.status === 429) throw new Error('limit');
-        if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+        if (!r.ok || !j.ok) throw new Error((j.error || 'http') + ' ' + (j.status || r.status) + (j.hint ? ': ' + j.hint : ''));
         remember();
         finish(false);
       });
-    }).catch(function (err) { fail(err && err.message === 'limit' ? T.errLimit : ''); });
+    }).catch(function (err) {
+      var m = err && err.message || '';
+      if (window.console) console.warn('Formular-Fehler:', m);
+      fail(m === 'limit' ? T.errLimit : T.errSend + (m ? ' (' + m + ')' : ''));
+    });
   }
 
   render();

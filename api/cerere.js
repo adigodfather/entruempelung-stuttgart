@@ -47,9 +47,12 @@ function originAllowed(request) {
   const env = process.env;
   const origin = request.headers.get('origin');
   if (!origin) return true; // manche Browser senden bei gleicher Herkunft keinen Origin
-  const self = new URL(request.url).origin;
+  let host = '';
+  try { host = new URL(origin).host; } catch { return false; }
+  const own = [request.headers.get('x-forwarded-host'), request.headers.get('host')];
+  try { own.push(new URL(request.url).host); } catch { }
   const extra = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
-  return origin === self || extra.includes(origin);
+  return own.includes(host) || extra.includes(origin);
 }
 
 export async function POST(request) {
@@ -106,16 +109,41 @@ export async function POST(request) {
     });
     const answer = await r.json().catch(() => ({}));
     if (!r.ok || answer.ok === false) {
-      return json({ ok: false, error: 'n8n', status: r.status, message: answer.message || '' }, 502);
+      // Fehler von n8n sichtbar machen (ohne Adresse oder Schlüssel), damit man ihn im Browser/Log sieht
+      const hint = r.status === 403 || r.status === 401 ? 'n8n lehnt den Header ab (Name/Wert prüfen)'
+        : r.status === 404 ? 'Webhook nicht aktiv oder falsche Adresse (Production-URL, Workflow veröffentlicht?)'
+        : r.status >= 500 ? 'Fehler im n8n-Workflow (n8n → Executions ansehen)' : '';
+      console.error('n8n antwortet', r.status, answer.message || '', hint);
+      return json({ ok: false, error: 'n8n', status: r.status, message: String(answer.message || '').slice(0, 300), hint }, 502);
     }
     return json({ ok: true });
   } catch (e) {
-    return json({ ok: false, error: 'n8n_unreachable' }, 502);
+    console.error('n8n nicht erreichbar', e && e.name, e && e.message);
+    return json({ ok: false, error: 'n8n_unreachable', message: e && e.name === 'AbortError' ? 'Zeitüberschreitung (25 s)' : String(e && e.message || '').slice(0, 200) }, 502);
   } finally {
     clearTimeout(timer);
   }
 }
 
-export function GET() {
-  return json({ ok: false, error: 'method' }, 405);
+// Diagnose ohne Geheimnisse: /api/cerere?diag=1
+// Zeigt, ob die drei Variablen gesetzt sind, ob die Adresse eine Production-URL ist und was n8n auf ein GET antwortet
+// (ein GET startet den Workflow nicht; n8n meldet nur, ob der POST-Webhook aktiv ist).
+export async function GET(request) {
+  const env = process.env;
+  if (new URL(request.url).searchParams.get('diag') !== '1') return json({ ok: false, error: 'method' }, 405);
+  const url = env.N8N_WEBHOOK_URL || '';
+  const out = {
+    env: { N8N_WEBHOOK_URL: !!url, N8N_HEADER_NAME: !!env.N8N_HEADER_NAME, N8N_HEADER_VALUE: !!env.N8N_HEADER_VALUE },
+    urlArt: /\/webhook-test\//.test(url) ? 'TEST-URL (falsch, Production-URL nehmen)' : /\/webhook\//.test(url) ? 'production' : url ? 'unbekannt' : 'fehlt',
+    leerzeichen: /^\s|\s$/.test(url) || /^\s|\s$/.test(env.N8N_HEADER_NAME || '') || /^\s|\s$/.test(env.N8N_HEADER_VALUE || ''),
+  };
+  if (url) {
+    try {
+      const r = await fetch(url.trim(), { method: 'GET', signal: AbortSignal.timeout(10000) });
+      const t = (await r.text()).slice(0, 300);
+      out.n8n = { status: r.status, antwort: t };
+      out.webhookAktiv = /POST/i.test(t) ? 'ja (POST registriert)' : /not registered/i.test(t) ? 'NEIN: Workflow nicht veröffentlicht oder Pfad falsch' : 'unklar';
+    } catch (e) { out.n8n = { fehler: String(e && e.message || e).slice(0, 200) }; }
+  }
+  return json(out);
 }
