@@ -102,3 +102,9 @@ h2.sec{color:var(--ltext)}
 .legal p,.legal li{color:#3c4656}
 .note{background:#fff;border-color:var(--gold);color:#3c4656}
 .ph{color:#6e5418;background:rgba(201,162,74,.18)}
+.pkg{background:#fff;border-color:var(--lline);box-shadow:0 4px 18px rgba(27,36,51,.06)}
+.pkg:hover{box-shadow:0 16px 36px rgba(27,36,51,.12)}
+.pkg h3{color:var(--ltext)}
+.pkg-body>p{color:var(--lmuted)}
+.pkg ul li{color:#2c3646}
+.more-places{color:var(--lgold)}

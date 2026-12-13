@@ -194,8 +194,11 @@ def home_page(lang):
     cards = ''.join(f'''<button type="button" class="wk" data-before="{p}assets/img/{f[0]}-vorher.jpg" data-after="{p}assets/img/{f[0]}-nachher.jpg" data-label="{e(f[li])}" aria-label="{e(f[li])}: {e(t['before'])} / {e(t['after'])}">
 <span class="pics"><img src="{p}assets/img/{f[0]}-vorher-klein.jpg" alt="" width="300" height="400" loading="lazy"><img src="{p}assets/img/{f[0]}-nachher-klein.jpg" alt="" width="300" height="400" loading="lazy"><span class="tag tag-b">{e(t['before'])}</span><span class="tag tag-a">{e(t['after'])}</span></span>
 <span class="cap"><span>{e(f[li])}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9a24a" stroke-width="2.2" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></button>''' for f in PAIRS)
-    services = ''.join(f'<li><span class="num">{i + 1}</span><span>{e(s)}</span></li>' for i, s in enumerate(t['services']))
-    groups = ''.join(f'<h3>{e(t["states"].get(g[0], g[0]))} · {len(g[1])}</h3><ul class="chips">' + ''.join(f'<li>{e(n)}</li>' for n in g[1]) + '</ul>' for g in AREA)
+    PKG_IMG = ['wohnzimmer-vorher.jpg', 'garage-vorher.jpg', 'scheune-vorher.jpg', 'rueckbau.svg', 'arbeitszimmer-nachher.jpg', 'extras.svg']
+    services = ''.join(f'''<li class="pkg"><div class="pkg-img"><img src="{p}assets/img/{PKG_IMG[i]}" alt="" width="400" height="300" loading="lazy"><span class="pkg-n">{i + 1:02d}</span></div>
+<div class="pkg-body"><h3>{e(k[0])}</h3><p>{e(k[1])}</p><ul>''' + ''.join(f'<li>{e(x)}</li>' for x in k[2]) + '</ul></div></li>' for i, k in enumerate(t['packages']))
+    groups = (f'<h3>{e(t["citiesTitle"])}</h3><ul class="chips cities">' + ''.join(f'<li>{e(n)}</li>' for n in t['cities']) + '</ul>'
+              f'<p class="more-places">{e(t["citiesMore"])}</p>')
     facts = ''.join(f'<li><b data-count="{e(f[0])}">{e(f[0])}</b><span>{e(f[1])}</span></li>' for f in t['facts'])
     steps = ''.join(f'<li><span class="n">{i + 1}</span><span><b>{e(s[0])}</b><p>{e(s[1])}</p></span></li>' for i, s in enumerate(t['steps']))
     mp = MAP_SVG.replace('{aria}', e(mt[0]))
@@ -226,7 +229,7 @@ def home_page(lang):
 <section id="leistungen" class="pad"><div class="wrap">
 <h2 class="sec">{e(t['servicesTitle'])}</h2>
 <p class="sub">{e(t['servicesSub'])}</p>
-<ol class="services">{services}</ol>
+<ul class="pkgs">{services}</ul>
 </div></section>
 
 <section id="gebiet" class="pad bg2"><div class="wrap area">

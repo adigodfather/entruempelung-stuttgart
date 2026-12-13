@@ -264,7 +264,7 @@
    "servicesTitle": "Unsere Leistungen",
    "servicesSub": "Alles aus einer Hand, von der Räumung bis zur Übergabe. Alle nötigen Geräte bringen wir mit.",
    "areaTitle": "Einsatzgebiet: Stuttgart und 150 km Umkreis",
-   "areaSub": "Von Stuttgart aus kommen wir in alle Landkreise und Städte im Umkreis von 150 km, bis Frankfurt, Würzburg, Augsburg und an den Bodensee. Das gehört dazu:",
+   "areaSub": "Von Stuttgart aus kommen wir in alle Landkreise und Städte im Umkreis von 150 km, bis Frankfurt, Würzburg, Augsburg und an den Bodensee.",
    "areaMore": "Ort nicht dabei? Fragen Sie uns trotzdem.",
    "states": {
     "Baden-Württemberg": "Baden-Württemberg",
@@ -333,6 +333,91 @@
      "24/7",
      "erreichbar, auch am Wochenende"
     ]
+   ],
+   "packages": [
+    [
+     "Wohnungs- & Hausräumung",
+     "Komplett leer, vom Keller bis zum Dach.",
+     [
+      "Komplette Entrümpelung von Wohnungen und Häusern",
+      "Haushaltsauflösung",
+      "Sortieren, verpacken, abtransportieren"
+     ]
+    ],
+    [
+     "Keller, Dachboden & Garage",
+     "Wir schaffen Platz in Nebenräumen und Gewerbeflächen.",
+     [
+      "Keller- und Dachbodenräumung",
+      "Garagen und Kellerabteile",
+      "Gewerbeflächen"
+     ]
+    ],
+    [
+     "Möbel & Sperrmüll",
+     "Abholen, abbauen, abtransportieren.",
+     [
+      "Abholung und Entsorgung alter Möbel",
+      "Transport sperriger Gegenstände",
+      "Demontage von Möbeln und Küchen",
+      "Räumung von Sperrmüll"
+     ]
+    ],
+    [
+     "Rückbau & Bauschutt",
+     "Für Renovierung und Auszug.",
+     [
+      "Entfernen von Bodenbelägen",
+      "Entfernen von Deckenverkleidungen",
+      "Abtransport von Bauschutt und Bauabfällen"
+     ]
+    ],
+    [
+     "Reinigung & Übergabe",
+     "Wir übergeben so, wie Sie es möchten.",
+     [
+      "Grundreinigung",
+      "Reinigung nach Bauarbeiten",
+      "Besenrein, gereinigt oder komplett übergabefertig"
+     ]
+    ],
+    [
+     "Maler-, Garten- & Hausarbeiten",
+     "Damit das Objekt wieder tipptopp ist.",
+     [
+      "Streich- und Malerarbeiten",
+      "Rasenmähen und Gartenpflege",
+      "Verschiedene Haushaltsdienstleistungen"
+     ]
+    ]
+   ],
+   "citiesTitle": "Die wichtigsten Städte in unserem Einsatzgebiet:",
+   "citiesMore": "… und alle Städte, Gemeinden und Dörfer dazwischen im Umkreis von 150 km.",
+   "cities": [
+    "Stuttgart",
+    "Weinstadt",
+    "Esslingen",
+    "Ludwigsburg",
+    "Waiblingen",
+    "Böblingen",
+    "Sindelfingen",
+    "Göppingen",
+    "Reutlingen",
+    "Tübingen",
+    "Heilbronn",
+    "Pforzheim",
+    "Karlsruhe",
+    "Baden-Baden",
+    "Schwäbisch Hall",
+    "Aalen",
+    "Ulm",
+    "Heidelberg",
+    "Mannheim",
+    "Würzburg",
+    "Augsburg",
+    "Freiburg",
+    "Konstanz",
+    "Frankfurt am Main"
    ]
   },
   "en": {
@@ -351,7 +436,7 @@
    "servicesTitle": "Our services",
    "servicesSub": "Everything from one team, from clearance to handover. We bring all the equipment needed.",
    "areaTitle": "Service area: Stuttgart and 150 km around",
-   "areaSub": "From Stuttgart we cover every district and city within 150 km, up to Frankfurt, Würzburg, Augsburg and Lake Constance. Included:",
+   "areaSub": "From Stuttgart we cover every district and city within 150 km, up to Frankfurt, Würzburg, Augsburg and Lake Constance.",
    "areaMore": "Your town not listed? Ask us anyway.",
    "states": {
     "Baden-Württemberg": "Baden-Württemberg",
@@ -420,6 +505,91 @@
      "24/7",
      "available, weekends too"
     ]
+   ],
+   "packages": [
+    [
+     "Apartment & house clearance",
+     "Completely empty, from basement to attic.",
+     [
+      "Complete clearance of apartments and houses",
+      "Household removal",
+      "Sorting, packing, taking away"
+     ]
+    ],
+    [
+     "Basement, attic & garage",
+     "We make space in storage areas and commercial premises.",
+     [
+      "Basement and attic clearance",
+      "Garages and storage cages",
+      "Commercial spaces"
+     ]
+    ],
+    [
+     "Furniture & bulky waste",
+     "Collect, dismantle, take away.",
+     [
+      "Collection and disposal of old furniture",
+      "Transport of bulky items",
+      "Dismantling of furniture and kitchens",
+      "Removal of bulky waste"
+     ]
+    ],
+    [
+     "Strip-out & rubble",
+     "For renovations and moving out.",
+     [
+      "Removal of flooring",
+      "Removal of ceiling panels",
+      "Removal of rubble and construction waste"
+     ]
+    ],
+    [
+     "Cleaning & handover",
+     "We hand over exactly the way you want.",
+     [
+      "Deep cleaning",
+      "Post-construction cleaning",
+      "Broom-clean, cleaned or fully ready for handover"
+     ]
+    ],
+    [
+     "Painting, garden & home services",
+     "So the property looks great again.",
+     [
+      "Painting and decorating",
+      "Lawn mowing and garden care",
+      "Various household services"
+     ]
+    ]
+   ],
+   "citiesTitle": "The main cities in our service area:",
+   "citiesMore": "… and all towns and villages in between, within 150 km.",
+   "cities": [
+    "Stuttgart",
+    "Weinstadt",
+    "Esslingen",
+    "Ludwigsburg",
+    "Waiblingen",
+    "Böblingen",
+    "Sindelfingen",
+    "Göppingen",
+    "Reutlingen",
+    "Tübingen",
+    "Heilbronn",
+    "Pforzheim",
+    "Karlsruhe",
+    "Baden-Baden",
+    "Schwäbisch Hall",
+    "Aalen",
+    "Ulm",
+    "Heidelberg",
+    "Mannheim",
+    "Würzburg",
+    "Augsburg",
+    "Freiburg",
+    "Konstanz",
+    "Frankfurt am Main"
    ]
   },
   "ro": {
@@ -438,7 +608,7 @@
    "servicesTitle": "Serviciile noastre",
    "servicesSub": "Totul de la o singură echipă, de la golire până la predare. Avem toate echipamentele necesare.",
    "areaTitle": "Zona: Stuttgart și 150 km în jur",
-   "areaSub": "Din Stuttgart ajungem în toate districtele și orașele pe o rază de 150 km, până la Frankfurt, Würzburg, Augsburg și Lacul Constanța. Zona cuprinde:",
+   "areaSub": "Din Stuttgart ajungem în toate districtele și orașele pe o rază de 150 km, până la Frankfurt, Würzburg, Augsburg și Lacul Constanța.",
    "areaMore": "Localitatea nu e în listă? Întrebați-ne oricum.",
    "states": {
     "Baden-Württemberg": "Baden-Württemberg",
@@ -507,6 +677,91 @@
      "24/7",
      "disponibili, și în weekend"
     ]
+   ],
+   "packages": [
+    [
+     "Debarasare apartamente și case",
+     "Complet gol, de la pivniță la pod.",
+     [
+      "Debarasare completă de apartamente și case",
+      "Desființare de gospodării",
+      "Sortare, ambalare, transport"
+     ]
+    ],
+    [
+     "Pivniță, pod și garaj",
+     "Facem loc în spațiile anexe și comerciale.",
+     [
+      "Golire pivnițe și poduri",
+      "Garaje și boxe",
+      "Spații comerciale"
+     ]
+    ],
+    [
+     "Mobilă și deșeuri voluminoase",
+     "Ridicăm, demontăm, transportăm.",
+     [
+      "Ridicarea și eliminarea mobilierului vechi",
+      "Transport obiecte voluminoase",
+      "Demontare mobilier și bucătării",
+      "Evacuare deșeuri voluminoase"
+     ]
+    ],
+    [
+     "Demolări ușoare și moloz",
+     "Pentru renovare sau mutare.",
+     [
+      "Îndepărtarea pardoselilor",
+      "Îndepărtarea tavanelor",
+      "Evacuarea molozului și a deșeurilor din construcții"
+     ]
+    ],
+    [
+     "Curățenie și predare",
+     "Predăm exact cum doriți.",
+     [
+      "Curățenie generală",
+      "Curățenie după lucrări",
+      "Măturat, curățat sau complet gata de predare"
+     ]
+    ],
+    [
+     "Zugrăveli, grădină și gospodărie",
+     "Ca imobilul să arate din nou impecabil.",
+     [
+      "Zugrăveli",
+      "Tuns iarba și întreținerea grădinii",
+      "Diverse servicii gospodărești"
+     ]
+    ]
+   ],
+   "citiesTitle": "Principalele orașe din zona noastră:",
+   "citiesMore": "… și toate orașele, comunele și satele dintre ele, pe o rază de 150 km.",
+   "cities": [
+    "Stuttgart",
+    "Weinstadt",
+    "Esslingen",
+    "Ludwigsburg",
+    "Waiblingen",
+    "Böblingen",
+    "Sindelfingen",
+    "Göppingen",
+    "Reutlingen",
+    "Tübingen",
+    "Heilbronn",
+    "Pforzheim",
+    "Karlsruhe",
+    "Baden-Baden",
+    "Schwäbisch Hall",
+    "Aalen",
+    "Ulm",
+    "Heidelberg",
+    "Mannheim",
+    "Würzburg",
+    "Augsburg",
+    "Freiburg",
+    "Konstanz",
+    "Frankfurt am Main"
    ]
   }
  },
