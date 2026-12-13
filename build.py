@@ -24,6 +24,9 @@ WA = 'https://wa.me/4917641682227'
 TEL = 'tel:+4917641682227'
 DOMAIN = 'entrümpelungstuttgart.com'
 EMAIL = 'matthiasentrumpelung@outlook.com'
+COMPANY = 'Matthias Entrümpelung und Dienstleistungen'
+ADDR = 'Heuweg 8<br>71384 Weinstadt'
+ADDR1 = 'Heuweg 8, 71384 Weinstadt'
 LANGS = ['de', 'en', 'ro']
 NAMES = {'de': 'Deutsch', 'en': 'English', 'ro': 'Română'}
 # Seitenpfade je Sprache (relativ zum Wurzelordner der Website)
@@ -163,8 +166,8 @@ def footer(page, lang, offer_bar=True):
     bar = (f'<div class="mbar"><a class="btn btn-gold" href="{rel(page, PATHS[lang]["offer"])}">{e(t["offer"])}</a>'
            f'<a class="btn btn-wa" href="{WA}" target="_blank" rel="noopener">{WA_ICON.format(s=22)}<span>WhatsApp<b>{PHONE}</b></span></a></div>') if offer_bar else ''
     return f'''<footer class="ftr"><div class="wrap">
-<div><a class="logo" href="{home}"><span>Entrümpelung</span><span>Stuttgart</span></a><p class="co">Matthias Entrümpelungen &amp; Dienstleistungen<br>{DOMAIN}</p></div>
-<div><p>WhatsApp / Tel.: <a href="{WA}" target="_blank" rel="noopener">{PHONE}</a></p><p>E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
+<div><a class="logo" href="{home}"><span>Entrümpelung</span><span>Stuttgart</span></a><p class="co">{COMPANY}<br>{DOMAIN}</p></div>
+<div><p>WhatsApp / Tel.: <a href="{WA}" target="_blank" rel="noopener">{PHONE}</a></p><p>E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p><p>{ADDR1}</p><p>{e(t["open247"])}</p></div>
 <div class="links"><a href="{rel(page, LEGAL['imp'])}" hreflang="de">{e(m['imp'])}</a><a href="{rel(page, LEGAL['ds'])}" hreflang="de">{e(t['privacy'])}{m['legalNote']}</a></div>
 </div></footer>
 {bar}
@@ -200,6 +203,8 @@ def home_page(lang):
 <div class="phase-bar"><i></i></div>
 </div>
 </section>
+
+<section class="facts" aria-label="{e(t['open247'])}"><div class="wrap"><ul>{''.join('<li><b>' + e(f[0]) + '</b><span>' + e(f[1]) + '</span></li>' for f in t['facts'])}</ul></div></section>
 
 <section id="arbeiten" class="pad bg2"><div class="wrap">
 <h2 class="sec">{e(t['worksTitle'])}</h2>
@@ -356,29 +361,29 @@ def legal_page(kind):
     if kind == 'imp':
         title = 'Impressum'
         content = f'''<h1>Impressum</h1>
-<p class="note">Entwurf: Die markierten Felder müssen vor der Veröffentlichung mit den echten Firmendaten ausgefüllt werden.</p>
+<p class="note">Noch zu ergänzen: die markierten Felder (vollständiger Name des Inhabers, Steuernummer).</p>
 <h2>Angaben gemäß § 5 DDG</h2>
-<p>Matthias Entrümpelungen &amp; Dienstleistungen<br>Inhaber: {PH('Vor- und Nachname')}<br>{PH('Straße und Hausnummer')}<br>{PH('PLZ Ort')}<br>Deutschland</p>
+<p>{COMPANY}<br>Inhaber: {PH('Vor- und Nachname')}<br>{ADDR}<br>Deutschland</p>
 <h2>Kontakt</h2>
 <p>Telefon / WhatsApp: <a href="{TEL}">{PHONE}</a><br>E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
 <h2>Umsatzsteuer</h2>
-<p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: {PH('USt-IdNr., falls vorhanden')}<br>Steuernummer: {PH('Steuernummer, falls keine USt-IdNr.')}</p>
+<p>Kleinunternehmer gemäß § 19 UStG: Es wird keine Umsatzsteuer berechnet und ausgewiesen.<br>Steuernummer: {PH('wird nachgereicht')}</p>
 <h2>Gewerbe</h2>
-<p>Gewerbeanmeldung bei: {PH('zuständiges Gewerbeamt / Stadt')}</p>
+<p>Gewerbe angemeldet bei der Stadt Weinstadt.</p>
 <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
-<p>{PH('Vor- und Nachname')}, Anschrift wie oben</p>
+<p>{PH('Vor- und Nachname')}, {ADDR1}</p>
 <h2>Verbraucherstreitbeilegung</h2>
 <p>Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
 <h2>Haftung für Inhalte und Links</h2>
 <p>Die Inhalte dieser Website wurden mit Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität können wir jedoch keine Gewähr übernehmen. Für Inhalte externer Links sind ausschließlich deren Betreiber verantwortlich.</p>
 <h2>Bildnachweis</h2>
-<p>Fotos: eigene Aufnahmen von Matthias Entrümpelungen &amp; Dienstleistungen.</p>'''
+<p>Fotos: eigene Aufnahmen von {COMPANY}.</p>'''
     else:
         title = 'Datenschutzerklärung'
         content = f'''<h1>Datenschutzerklärung</h1>
 <p class="note">Entwurf: Die markierten Felder müssen ausgefüllt und der Text vor der Veröffentlichung geprüft werden, besonders sobald Formular-Versand (Server/Automatisierung) und Hosting feststehen.</p>
 <h2>1. Verantwortlicher</h2>
-<p>Matthias Entrümpelungen &amp; Dienstleistungen, Inhaber {PH('Vor- und Nachname')}, {PH('Straße und Hausnummer')}, {PH('PLZ Ort')}<br>Telefon / WhatsApp: {PHONE}, E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+<p>{COMPANY}, Inhaber {PH('Vor- und Nachname')}, {ADDR1}<br>Telefon / WhatsApp: {PHONE}, E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
 <h2>2. Hosting und Server-Logdateien</h2>
 <p>Diese Website wird bei {PH('Hosting-Anbieter, derzeit GitHub Pages (GitHub Inc., USA)')} betrieben. Beim Aufruf werden technisch notwendige Daten (IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser) vom Anbieter verarbeitet, um die Website auszuliefern und abzusichern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren Betrieb).</p>
 <h2>3. Keine Cookies, kein Tracking</h2>

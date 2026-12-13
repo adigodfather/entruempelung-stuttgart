@@ -262,7 +262,7 @@
    "before": "Vorher",
    "after": "Nachher",
    "servicesTitle": "Unsere Leistungen",
-   "servicesSub": "Alles aus einer Hand, von der Räumung bis zur Reinigung.",
+   "servicesSub": "Alles aus einer Hand, von der Räumung bis zur Übergabe. Alle nötigen Geräte bringen wir mit.",
    "areaTitle": "Einsatzgebiet: Stuttgart und 150 km Umkreis",
    "areaSub": "Von Stuttgart aus kommen wir in alle Landkreise und Städte im Umkreis von 150 km, bis Frankfurt, Würzburg, Augsburg und an den Bodensee. Das gehört dazu:",
    "areaMore": "Ort nicht dabei? Fragen Sie uns trotzdem.",
@@ -275,7 +275,7 @@
    },
    "stepsTitle": "So einfach geht’s",
    "ctaTitle": "Bereit für mehr Platz?",
-   "ctaSub": "Ein paar Fragen, ein Wunschtermin, fertig. Wir melden uns schnell mit einem Angebot.",
+   "ctaSub": "Ein paar Fragen, ein Wunschtermin, fertig. Wir melden uns schnellstmöglich per Telefon oder Nachricht.",
    "waText": "Fotos per WhatsApp senden",
    "privacy": "Datenschutz",
    "prev": "Zurück",
@@ -292,20 +292,46 @@
     "Entfernung von Bodenbelägen und Deckenverkleidungen",
     "Abtransport von Bauschutt und Bauabfällen",
     "Grundreinigung und Reinigung nach Bauarbeiten",
-    "Verschiedene Haushaltsdienstleistungen"
+    "Verschiedene Haushaltsdienstleistungen",
+    "Übergabe ganz nach Wunsch: besenrein, gereinigt oder komplett übergabefertig",
+    "Streich- und Malerarbeiten",
+    "Rasenmähen und Gartenpflege"
    ],
    "steps": [
     [
      "Anfrage",
-     "Online-Formular ausfüllen oder Fotos per WhatsApp senden."
+     "Online-Formular ausfüllen oder Fotos per WhatsApp senden. Wir sind rund um die Uhr erreichbar."
+    ],
+    [
+     "Rückmeldung",
+     "Wir melden uns schnellstmöglich per Telefon oder Nachricht bei Ihnen."
     ],
     [
      "Angebot",
-     "Wir melden uns schnell mit einem Preis."
+     "Anhand Ihrer Fotos senden wir ein Angebot oder nennen den Preis bei einer Besichtigung vor Ort."
     ],
     [
-     "Räumung",
-     "Wir räumen zum Wunschtermin und übergeben besenrein."
+     "Räumung & Übergabe",
+     "Wir räumen zum Wunschtermin und übergeben so, wie Sie es möchten: besenrein, gestrichen, Rasen gemäht, komplett übergabefertig."
+    ]
+   ],
+   "open247": "Rund um die Uhr erreichbar",
+   "facts": [
+    [
+     "2",
+     "Jahre Erfahrung"
+    ],
+    [
+     "12+",
+     "erledigte Aufträge"
+    ],
+    [
+     "2",
+     "feste Mitarbeiter"
+    ],
+    [
+     "24/7",
+     "erreichbar, auch am Wochenende"
     ]
    ]
   },
@@ -323,7 +349,7 @@
    "before": "Before",
    "after": "After",
    "servicesTitle": "Our services",
-   "servicesSub": "Everything from one team, from clearance to cleaning.",
+   "servicesSub": "Everything from one team, from clearance to handover. We bring all the equipment needed.",
    "areaTitle": "Service area: Stuttgart and 150 km around",
    "areaSub": "From Stuttgart we cover every district and city within 150 km, up to Frankfurt, Würzburg, Augsburg and Lake Constance. Included:",
    "areaMore": "Your town not listed? Ask us anyway.",
@@ -336,7 +362,7 @@
    },
    "stepsTitle": "How it works",
    "ctaTitle": "Ready for more space?",
-   "ctaSub": "A few questions, a preferred date, done. We will get back to you quickly with a quote.",
+   "ctaSub": "A few questions, a preferred date, done. We get back to you as soon as possible by phone or message.",
    "waText": "Send photos on WhatsApp",
    "privacy": "Privacy",
    "prev": "Previous",
@@ -353,20 +379,46 @@
     "Removal of flooring and ceiling panels",
     "Removal of rubble and construction waste",
     "Deep cleaning and post-construction cleaning",
-    "Various household services"
+    "Various household services",
+    "Handover exactly as you wish: broom-clean, cleaned or fully ready for handover",
+    "Painting and decorating",
+    "Lawn mowing and garden care"
    ],
    "steps": [
     [
      "Request",
-     "Fill in the online form or send photos on WhatsApp."
+     "Fill in the online form or send photos on WhatsApp. We are available around the clock."
+    ],
+    [
+     "Call back",
+     "We get in touch as soon as possible by phone or message."
     ],
     [
      "Quote",
-     "We get back to you quickly with a price."
+     "Based on your photos we send a quote, or we give you the price during an on-site visit."
     ],
     [
-     "Clearance",
-     "We clear on your preferred date and hand over broom-clean."
+     "Clearance & handover",
+     "We clear on your preferred date and hand over the way you want: broom-clean, painted, lawn mowed, fully ready for handover."
+    ]
+   ],
+   "open247": "Available around the clock",
+   "facts": [
+    [
+     "2",
+     "years of experience"
+    ],
+    [
+     "12+",
+     "jobs completed"
+    ],
+    [
+     "2",
+     "permanent staff"
+    ],
+    [
+     "24/7",
+     "available, weekends too"
     ]
    ]
   },
@@ -384,7 +436,7 @@
    "before": "Înainte",
    "after": "După",
    "servicesTitle": "Serviciile noastre",
-   "servicesSub": "Totul de la o singură echipă, de la golire la curățenie.",
+   "servicesSub": "Totul de la o singură echipă, de la golire până la predare. Avem toate echipamentele necesare.",
    "areaTitle": "Zona: Stuttgart și 150 km în jur",
    "areaSub": "Din Stuttgart ajungem în toate districtele și orașele pe o rază de 150 km, până la Frankfurt, Würzburg, Augsburg și Lacul Constanța. Zona cuprinde:",
    "areaMore": "Localitatea nu e în listă? Întrebați-ne oricum.",
@@ -397,7 +449,7 @@
    },
    "stepsTitle": "Cum funcționează",
    "ctaTitle": "Gata pentru mai mult spațiu?",
-   "ctaSub": "Câteva întrebări, o dată dorită, gata. Revenim repede cu o ofertă.",
+   "ctaSub": "Câteva întrebări, o dată dorită, gata. Revenim cât mai repede cu un telefon sau un mesaj.",
    "waText": "Trimite poze pe WhatsApp",
    "privacy": "Confidențialitate",
    "prev": "Înapoi",
@@ -414,20 +466,46 @@
     "Îndepărtarea pardoselilor și tavanelor",
     "Evacuarea molozului și a deșeurilor din construcții",
     "Curățenie generală și curățenie după lucrări",
-    "Diverse servicii gospodărești"
+    "Diverse servicii gospodărești",
+    "Predare exact cum doriți: măturat, curățat sau complet gata de predare",
+    "Zugrăveli",
+    "Tuns iarba și întreținerea grădinii"
    ],
    "steps": [
     [
      "Cerere",
-     "Completați formularul online sau trimiteți poze pe WhatsApp."
+     "Completați formularul online sau trimiteți poze pe WhatsApp. Suntem disponibili non-stop."
+    ],
+    [
+     "Vă contactăm",
+     "Revenim cât mai repede cu un telefon sau un mesaj."
     ],
     [
      "Ofertă",
-     "Revenim repede cu un preț."
+     "Pe baza pozelor vă trimitem o ofertă sau stabilim prețul la fața locului."
     ],
     [
-     "Golire",
-     "Golim la data dorită și predăm curat."
+     "Golire și predare",
+     "Golim la data dorită și predăm cum vreți: măturat, zugrăvit, iarba tunsă, totul gata de predare."
+    ]
+   ],
+   "open247": "Disponibili non-stop",
+   "facts": [
+    [
+     "2",
+     "ani de experiență"
+    ],
+    [
+     "12+",
+     "lucrări finalizate"
+    ],
+    [
+     "2",
+     "angajați permanenți"
+    ],
+    [
+     "24/7",
+     "disponibili, și în weekend"
     ]
    ]
   }
