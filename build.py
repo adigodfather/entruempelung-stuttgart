@@ -2,7 +2,8 @@
 """Erzeugt die statischen HTML-Seiten in public/ (DE / EN / RO).
 
 Aufruf:  python3 build.py
-Optional: N8N_WEBHOOK_URL=https://... python3 build.py   (schreibt die Adresse in public/assets/config.js)
+Optional: N8N_WEBHOOK_URL=https://... GA_MEASUREMENT_ID=G-... python3 build.py   (schreibt beides in public/assets/config.js)
+SITE_THEME=dark python3 build.py erzeugt die frühere dunkle Variante.
 
 Nur Python-Standardbibliothek, keine weiteren Abhängigkeiten.
 """
@@ -38,7 +39,7 @@ PATHS = {
 LEGAL = {'imp': 'impressum/', 'ds': 'datenschutz/'}
 
 e = html.escape
-THEME = {'name': 'dark'}
+THEME = {'name': os.environ.get('SITE_THEME', 'light')}  # 'light' (Standard) oder 'dark'
 
 FLAGS = {
     'de': '<svg class="flag" viewBox="0 0 5 3" preserveAspectRatio="none" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#dd0000"/><rect y="2" width="5" height="1" fill="#ffce00"/></svg>',
@@ -163,16 +164,23 @@ def header(page, lang, targets, nav=True):
 
 
 def footer(page, lang, offer_bar=True):
-    t, m = SITE[lang], META[lang]
+    t, m, c = SITE[lang], META[lang], COOKIE[lang]
     home = rel(page, PATHS[lang]['home'])
     bar = (f'<div class="mbar"><a class="btn btn-gold" href="{rel(page, PATHS[lang]["offer"])}">{e(t["offer"])}</a>'
            f'<a class="btn btn-wa" href="{WA}" target="_blank" rel="noopener">{WA_ICON.format(s=22)}<span>WhatsApp<b>{PHONE}</b></span></a></div>') if offer_bar else ''
     return f'''<footer class="ftr"><div class="wrap">
 <div><a class="logo" href="{home}"><span>Entrümpelung</span><span>Stuttgart</span></a><p class="co">{COMPANY}<br>{DOMAIN}</p></div>
 <div><p>WhatsApp / Tel.: <a href="{WA}" target="_blank" rel="noopener">{PHONE}</a></p><p>E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p><p>{ADDR1}</p><p>{e(t["open247"])}</p></div>
-<div class="links"><a href="{rel(page, LEGAL['imp'])}" hreflang="de">{e(m['imp'])}</a><a href="{rel(page, LEGAL['ds'])}" hreflang="de">{e(t['privacy'])}{m['legalNote']}</a></div>
+<div class="links"><a href="{rel(page, LEGAL['imp'])}" hreflang="de">{e(m['imp'])}</a><a href="{rel(page, LEGAL['ds'])}" hreflang="de">{e(t['privacy'])}{m['legalNote']}</a><button type="button" class="ck-open">{e(c['settings'])}</button></div>
 </div></footer>
 {bar}
+<div class="ck" id="ck" hidden role="dialog" aria-live="polite" aria-label="{e(c['title'])}"><div class="ck-in">
+<p class="ck-t">{e(c['title'])}</p>
+<p>{e(c['text'])} <a href="{rel(page, LEGAL['ds'])}">{e(t['privacy'])}</a></p>
+<div class="ck-b"><button type="button" class="btn btn-line ck-no">{e(c['no'])}</button><button type="button" class="btn btn-gold ck-yes">{e(c['yes'])}</button></div>
+</div></div>
+<script src="{rel(page, '')}assets/config.js"></script>
+<script src="{rel(page, '')}assets/consent.js" defer></script>
 '''
 
 
@@ -347,7 +355,6 @@ def offer_page(lang):
 </div></main>
 {footer(page, lang, offer_bar=False)}
 <script type="application/json" id="of-t">{tjson}</script>
-<script src="{p}assets/config.js"></script>
 <script src="{p}assets/angebot.js" defer></script>
 </body>
 </html>
@@ -389,12 +396,15 @@ def legal_page(kind):
 <p>{COMPANY}, Inhaber Andrei Matei, {ADDR1}<br>Telefon / WhatsApp: {PHONE}, E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
 <h2>2. Hosting und Server-Logdateien</h2>
 <p>Diese Website wird bei GitHub Pages (GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA) betrieben. Beim Aufruf werden technisch notwendige Daten (IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser) vom Anbieter verarbeitet, um die Website auszuliefern und abzusichern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren Betrieb).</p>
-<h2>3. Keine Cookies, kein Tracking</h2>
-<p>Wir setzen keine Cookies, keine Analyse- oder Werbedienste ein. Schriftarten werden von unserem eigenen Server geladen, es werden keine Daten an Google Fonts übertragen.</p>
+<h2>3. Cookies und Google Analytics</h2>
+<p>Technisch notwendige Cookies setzen wir nicht. Ihre Auswahl im Cookie-Hinweis speichern wir nur lokal in Ihrem Browser (Local Storage).</p>
+<p>Nur wenn Sie im Cookie-Hinweis auf „Akzeptieren“ klicken, nutzen wir Google Analytics 4, einen Webanalysedienst der Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Google Analytics setzt Cookies und verarbeitet Nutzungsdaten (z. B. aufgerufene Seiten, Verweildauer, Gerät, Browser, ungefährer Standort auf Basis der gekürzten IP-Adresse), damit wir die Nutzung unserer Website auswerten und verbessern können. Eine Übermittlung an Google LLC in den USA ist möglich; Google ist nach dem EU-US Data Privacy Framework zertifiziert.</p>
+<p>Rechtsgrundlage ist Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG. Sie können die Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, über den Link „Cookie-Einstellungen“ unten auf jeder Seite. Die Analysedaten werden nach 14 Monaten gelöscht.</p>
+<p>Schriftarten werden von unserem eigenen Server geladen; es werden keine Daten an Google Fonts übertragen.</p>
 <h2>4. Angebotsformular</h2>
 <p>Wenn Sie das Formular nutzen, verarbeiten wir Ihre Angaben zum Objekt, Ihren Namen, Ihre Telefonnummer, Adresse bzw. Ort, auf Wunsch Ihren Standort (GPS), Ihren Wunschtermin und die Fotos, die Sie hochladen. Zweck ist die Erstellung eines Angebots und die Kontaktaufnahme mit Ihnen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) sowie Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO für Fotos und Standort. Die Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen.</p>
 <p>Die Anfrage wird an {PH('Dienstleister für die Formularverarbeitung, z. B. eigener n8n-Server, und Benachrichtigung per Telegram')} übermittelt. {PH('Angaben zu Auftragsverarbeitung und ggf. Übermittlung in Drittländer')}</p>
-<p>Wir löschen Ihre Daten, wenn sie für den Zweck nicht mehr benötigt werden; kommt ein Auftrag zustande, gelten die gesetzlichen Aufbewahrungsfristen (z. B. 6 bzw. 10 Jahre für Geschäftsunterlagen).</p>
+<p>Kommt kein Auftrag zustande, löschen wir Ihre Anfrage samt Fotos spätestens 6 Monate nach Eingang. Kommt ein Auftrag zustande, gelten die gesetzlichen Aufbewahrungsfristen (z. B. 6 bzw. 10 Jahre für Geschäftsunterlagen).</p>
 <h2>5. Kontakt per WhatsApp oder Telefon</h2>
 <p>Wenn Sie uns über WhatsApp schreiben, verarbeitet die WhatsApp Ireland Ltd. (Meta) Ihre Daten nach deren eigenen Datenschutzbestimmungen; dabei kann eine Übermittlung in die USA erfolgen. Wir nutzen Ihre Nachrichten nur zur Bearbeitung Ihrer Anfrage. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Alternativ erreichen Sie uns telefonisch.</p>
 <h2>6. Ihre Rechte</h2>
@@ -415,6 +425,11 @@ def legal_page(kind):
 FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a1222"/><path d="M12 30 L32 13 L52 30" fill="none" stroke="#c9a24a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="32" y="55" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="28" fill="#f3ebdd">E</text></svg>'
 
 
+COOKIE = {
+    'de': {'title': 'Cookies & Statistik', 'text': 'Mit Ihrer Zustimmung nutzen wir Google Analytics, um zu verstehen, wie unsere Website genutzt wird. Ohne Zustimmung werden keine Statistik-Cookies gesetzt. Sie können Ihre Wahl jederzeit unter „Cookie-Einstellungen“ ändern.', 'yes': 'Akzeptieren', 'no': 'Ablehnen', 'settings': 'Cookie-Einstellungen'},
+    'en': {'title': 'Cookies & statistics', 'text': 'With your consent we use Google Analytics to understand how our website is used. Without consent no statistics cookies are set. You can change your choice at any time under “Cookie settings”.', 'yes': 'Accept', 'no': 'Decline', 'settings': 'Cookie settings'},
+    'ro': {'title': 'Cookie-uri și statistici', 'text': 'Cu acordul dvs. folosim Google Analytics ca să înțelegem cum este folosit site-ul. Fără acord nu se setează cookie-uri de statistică. Puteți schimba oricând alegerea din „Setări cookie”.', 'yes': 'Accept', 'no': 'Refuz', 'settings': 'Setări cookie'},
+}
 THEME_LABEL = {'de': ('Design', 'Dunkel', 'Hell'), 'en': ('Theme', 'Dark', 'Light'), 'ro': ('Temă', 'Închis', 'Alb')}
 LIGHT = 'hell/'
 
@@ -433,33 +448,24 @@ def theme_badge(page, base, lang, light):
 
 
 def main():
-    import copy
-    dark = build_pages()
-    saved = (copy.deepcopy(PATHS), dict(LEGAL))
-    for l in PATHS:
-        for k in PATHS[l]:
-            PATHS[l][k] = LIGHT + PATHS[l][k]
-    for k in LEGAL:
-        LEGAL[k] = LIGHT + LEGAL[k]
-    THEME['name'] = 'light'
-    light = build_pages()
-    THEME['name'] = 'dark'
-    PATHS.clear(); PATHS.update(saved[0]); LEGAL.clear(); LEGAL.update(saved[1])
-    pages = []
-    for (path, doc), (lpath, ldoc) in zip(dark, light):
-        lang = doc.split('<html lang="', 1)[1][:2]
-        pages.append((path, doc.replace('</body>', theme_badge(path, path, lang, False) + '</body>')))
-        pages.append((lpath, ldoc.replace('</body>', theme_badge(lpath, path, lang, True) + '</body>')))
+    pages = build_pages()
     for path, doc in pages:
         f = OUT / path / 'index.html'
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(doc, encoding='utf-8')
     (OUT / 'assets' / 'favicon.svg').write_text(FAVICON, encoding='utf-8')
-    hook = os.environ.get('N8N_WEBHOOK_URL', '').strip()
     cfg = OUT / 'assets' / 'config.js'
-    if hook or not cfg.exists():
-        cfg.write_text('// Adresse des n8n-Webhooks für das Angebotsformular. Leer = Testbetrieb (Versand per WhatsApp).\n'
-                       f'window.ANGEBOT_WEBHOOK = {json.dumps(hook)};\n', encoding='utf-8')
+    cur = cfg.read_text(encoding='utf-8') if cfg.exists() else ''
+    def keep(name):
+        import re
+        mm = re.search(r'window\.' + name + r' = ("[^"]*");', cur)
+        return json.loads(mm.group(1)) if mm else ''
+    hook = os.environ.get('N8N_WEBHOOK_URL', '').strip() or keep('ANGEBOT_WEBHOOK')
+    ga = os.environ.get('GA_MEASUREMENT_ID', '').strip() or keep('GA_ID')
+    cfg.write_text('// Adresse des n8n-Webhooks für das Angebotsformular. Leer = Testbetrieb (Versand per WhatsApp).\n'
+                   f'window.ANGEBOT_WEBHOOK = {json.dumps(hook)};\n'
+                   '// Google-Analytics-4-Messungs-ID, z. B. "G-XXXXXXXXXX". Leer = kein Analytics und kein Cookie-Hinweis.\n'
+                   f'window.GA_ID = {json.dumps(ga)};\n', encoding='utf-8')
     (OUT / '.nojekyll').write_text('', encoding='utf-8')
     print('Erzeugt:', ', '.join('/' + p for p, _ in pages))
 

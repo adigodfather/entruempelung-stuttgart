@@ -294,3 +294,17 @@ section.pad{padding:72px 0}
 .tbadge a{padding:6px 12px;border-radius:999px;text-decoration:none;color:#e6c877;font-weight:700}
 .tbadge a.on{background:#c9a24a;color:#0a1222}
 @media (max-width:760px){.tbadge{bottom:150px;left:8px;font-size:12px;padding:3px 4px 3px 10px}.tbadge a{padding:4px 9px}}
+
+/* Cookie-Hinweis */
+.ck{position:fixed;z-index:90;left:50%;bottom:16px;transform:translateX(-50%);width:min(620px,calc(100% - 24px));background:#07090f;color:#f3ebdd;border:1px solid #c9a24a;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.ck[hidden]{display:none}
+.ck-in{padding:18px 20px}
+.ck-t{margin:0 0 6px;font-weight:800;font-size:16px;color:#e6c877}
+.ck p{margin:0;font-size:14px;line-height:1.55;color:#d6dbe4}
+.ck p a{color:#e6c877}
+.ck-b{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.ck-b .btn{min-height:44px;padding:0 20px;font-size:15px}
+.ck-b .btn-line{color:#e6c877}
+.ck-open{background:none;border:none;padding:0;color:var(--gold2);font:inherit;text-decoration:underline;cursor:pointer;text-align:left}
+.ck-open[hidden]{display:none}
+@media (max-width:760px){.ck{bottom:86px}.ck-b .btn{flex:1 1 40%}}
