@@ -330,10 +330,21 @@
       var need = 1290 / Math.max(.3, 1 - f - .02), W = Math.max(1180 * a, need), H = W / a;
       vbx = [1600 - W, 900 - H * .84, W, H];
     }
-    else { var W2 = 960, H2 = W2 / a; vbx = [330, 470 - H2 * .54, W2, H2]; }
+    else {
+      // Hochformat: Szene (Haus + ganzer Transporter) unter den Text, über die Phasen-Leiste
+      var X0 = 300, X1 = 1590, Y0 = 20, Y1 = 905, cw = X1 - X0, ch = Y1 - Y0;
+      var cp2 = hero.querySelector('.copy'), ph = hero.querySelector('.phase');
+      var top = cp2 ? cp2.offsetTop + cp2.offsetHeight - 24 : h * .4;
+      var bot = ph ? ph.offsetTop - 8 : h - 70;
+      if (bot - top < 140) top = bot - 140;
+      var s = Math.min(w / cw, (bot - top) / ch), W2 = w / s, H2 = h / s;
+      var cy = (Y0 + Y1) / 2 - ((top + bot) / 2) / s;
+      vbx = [X0 + cw / 2 - W2 / 2, cy, W2, H2];
+    }
     svg.setAttribute('viewBox', vbx.map(function (v) { return v.toFixed(1); }).join(' '));
   }
   fit(); window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
   // Abspielen
   var start = null, paused = false, pausedAt = 0, running = false;
