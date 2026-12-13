@@ -4,3 +4,7 @@ credentials*
 .mcp.json
 __pycache__/
 .DS_Store
+
+# Geheime Werte (.env.local usw. sind schon durch .env* ausgeschlossen)
+.vercel/
+node_modules/

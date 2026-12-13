@@ -80,7 +80,7 @@
    "errDate": "Bitte einen Tag wählen oder „flexibel“.",
    "errConsent": "Bitte bestätigen Sie die Einwilligung.",
    "thanks": "Vielen Dank!",
-   "thanksSub": "Ihre Anfrage ist bei uns angekommen. Wir melden uns schnell per Telefon oder WhatsApp."
+   "thanksSub": "Wir melden uns in Kürze bei Ihnen, per Telefon oder WhatsApp."
   },
   "en": {
    "home": "Back to home",
@@ -162,7 +162,7 @@
    "errDate": "Please pick a day or “flexible”.",
    "errConsent": "Please confirm your consent.",
    "thanks": "Thank you!",
-   "thanksSub": "We have received your request and will get back to you quickly by phone or WhatsApp."
+   "thanksSub": "We will contact you shortly by phone or WhatsApp."
   },
   "ro": {
    "home": "Înapoi la pagina principală",
@@ -244,7 +244,7 @@
    "errDate": "Alegeți o zi sau „flexibil”.",
    "errConsent": "Vă rugăm confirmați acordul.",
    "thanks": "Vă mulțumim!",
-   "thanksSub": "Am primit cererea și revenim repede prin telefon sau WhatsApp."
+   "thanksSub": "Vă contactăm în curând, prin telefon sau WhatsApp."
   }
  },
  "site": {

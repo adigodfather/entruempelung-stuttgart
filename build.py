@@ -2,7 +2,9 @@
 """Erzeugt die statischen HTML-Seiten in public/ (DE / EN / RO).
 
 Aufruf:  python3 build.py
-Optional: N8N_WEBHOOK_URL=https://... GA_MEASUREMENT_ID=G-... python3 build.py   (schreibt beides in public/assets/config.js)
+Optional: GA_MEASUREMENT_ID=G-... python3 build.py   (schreibt die GA-ID in public/assets/config.js)
+Das Formular sendet an /api/cerere (Vercel-Funktion in api/cerere.js); die n8n-Adresse und der
+Schlüssel stehen NUR in Umgebungsvariablen der Funktion, nie in public/.
 SITE_THEME=dark python3 build.py erzeugt die frühere dunkle Variante.
 
 Nur Python-Standardbibliothek, keine weiteren Abhängigkeiten.
@@ -89,19 +91,19 @@ META = {
 }
 # Zusätzliche Texte für das Formular (Ergänzung zu texts.json)
 OFFER_EXTRA = {
-    'de': {'locale': 'de-DE', 'geoWait': 'Standort wird ermittelt …', 'geoFail': 'Standort nicht verfügbar, bitte Adresse eingeben', 'errPhone': 'Bitte eine gültige Telefonnummer angeben.',
+    'de': {'msg': 'Nachricht (optional)', 'msgPh': 'z. B. was weg soll, Zugang, Wunschzeit', 'errLimit': 'Sie haben gerade schon mehrere Anfragen gesendet. Bitte versuchen Sie es später erneut oder schreiben Sie uns per WhatsApp.', 'preparing': 'Fotos werden vorbereitet …', 'sMsg': 'Nachricht', 'locale': 'de-DE', 'geoWait': 'Standort wird ermittelt …', 'geoFail': 'Standort nicht verfügbar, bitte Adresse eingeben', 'errPhone': 'Bitte eine gültige Telefonnummer angeben.',
            'tooMany': 'nur die ersten 10 werden gesendet', 'tooBig': 'zu groß, einige Fotos wurden weggelassen', 'sending': 'Wird gesendet …',
            'errSend': 'Die Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut oder schreiben Sie uns per WhatsApp.',
            'waIntro': 'Hallo, ich möchte ein Angebot für eine Entrümpelung:', 'demoTitle': 'Fast geschafft!',
            'demoSub': 'Bitte senden Sie Ihre Angaben jetzt per WhatsApp an uns. Die Nachricht ist schon vorbereitet, Fotos können Sie direkt im Chat anhängen.',
            'demoBtn': 'Per WhatsApp senden', 'opt': 'optional', 'honeypot': 'Bitte leer lassen'},
-    'en': {'locale': 'en-GB', 'geoWait': 'Finding your location …', 'geoFail': 'Location not available, please enter the address', 'errPhone': 'Please enter a valid phone number.',
+    'en': {'msg': 'Message (optional)', 'msgPh': 'e.g. what should go, access, preferred time', 'errLimit': 'You have just sent several requests. Please try again later or message us on WhatsApp.', 'preparing': 'Preparing photos …', 'sMsg': 'Message', 'locale': 'en-GB', 'geoWait': 'Finding your location …', 'geoFail': 'Location not available, please enter the address', 'errPhone': 'Please enter a valid phone number.',
            'tooMany': 'only the first 10 will be sent', 'tooBig': 'too large, some photos were left out', 'sending': 'Sending …',
            'errSend': 'The request could not be sent. Please try again or message us on WhatsApp.',
            'waIntro': 'Hello, I would like a quote for a clearance:', 'demoTitle': 'Almost done!',
            'demoSub': 'Please send your details to us on WhatsApp now. The message is ready, and you can attach photos right in the chat.',
            'demoBtn': 'Send on WhatsApp', 'opt': 'optional', 'honeypot': 'Please leave empty'},
-    'ro': {'locale': 'ro-RO', 'geoWait': 'Se caută locația …', 'geoFail': 'Locația nu e disponibilă, introduceți adresa', 'errPhone': 'Introduceți un număr de telefon valid.',
+    'ro': {'msg': 'Mesaj (opțional)', 'msgPh': 'de ex. ce trebuie dus, acces, ora dorită', 'errLimit': 'Ați trimis deja mai multe cereri. Încercați mai târziu sau scrieți-ne pe WhatsApp.', 'preparing': 'Se pregătesc pozele …', 'sMsg': 'Mesaj', 'locale': 'ro-RO', 'geoWait': 'Se caută locația …', 'geoFail': 'Locația nu e disponibilă, introduceți adresa', 'errPhone': 'Introduceți un număr de telefon valid.',
            'tooMany': 'se trimit doar primele 10', 'tooBig': 'prea mari, unele poze au fost lăsate deoparte', 'sending': 'Se trimite …',
            'errSend': 'Cererea nu a putut fi trimisă. Încercați din nou sau scrieți-ne pe WhatsApp.',
            'waIntro': 'Bună ziua, aș dori o ofertă pentru o debarasare:', 'demoTitle': 'Aproape gata!',
@@ -322,6 +324,7 @@ def offer_page(lang):
 <label>{e(t['name'])} *<input class="fld" type="text" name="name" autocomplete="name" required maxlength="120"></label>
 <label>{e(t['phone'])} *<input class="fld" type="tel" name="phone" autocomplete="tel" inputmode="tel" required maxlength="40"></label>
 <label class="full">{e(t['place'])} *<input class="fld" type="text" name="place" autocomplete="street-address" required maxlength="200"></label>
+<label class="full">{e(t['msg'])}<textarea class="fld" name="msg" rows="3" maxlength="1000" placeholder="{e(t['msgPh'])}"></textarea></label>
 </div>
 <label class="hp" aria-hidden="true">{e(t['honeypot'])}<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
 <button type="button" class="geo-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e6c877" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>{e(t['geoBtn'])}</button>
@@ -407,7 +410,7 @@ def legal_page(kind):
 <p>Schriftarten werden von unserem eigenen Server geladen; es werden keine Daten an Google Fonts übertragen.</p>
 <h2>4. Angebotsformular</h2>
 <p>Wenn Sie das Formular nutzen, verarbeiten wir Ihre Angaben zum Objekt, Ihren Namen, Ihre Telefonnummer, Adresse bzw. Ort, auf Wunsch Ihren Standort (GPS), Ihren Wunschtermin und die Fotos, die Sie hochladen. Zweck ist die Erstellung eines Angebots und die Kontaktaufnahme mit Ihnen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) sowie Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO für Fotos und Standort. Die Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen.</p>
-<p>Die Anfrage wird an {PH('Dienstleister für die Formularverarbeitung, z. B. eigener n8n-Server, und Benachrichtigung per Telegram')} übermittelt. {PH('Angaben zu Auftragsverarbeitung und ggf. Übermittlung in Drittländer')}</p>
+<p>Die Anfrage (Formulardaten, Nachricht und Fotos) wird verschlüsselt über eine Server-Funktion unseres Hosters {PH('Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA, sobald die Seite dort läuft')} an unser Automatisierungssystem n8n {PH('Betreiber/Standort des n8n-Servers')} weitergeleitet. Dort wird sie in einer Tabelle gespeichert und als Nachricht mit den Fotos an den Telegram-Messenger des Inhabers (Telegram Messenger Inc.) gesendet, damit wir uns schnell bei Ihnen melden können. {PH('Angaben zu Auftragsverarbeitungsverträgen und zur Übermittlung in Drittländer (z. B. EU-US Data Privacy Framework bzw. Standardvertragsklauseln)')}</p>
 <p>Kommt kein Auftrag zustande, löschen wir Ihre Anfrage samt Fotos spätestens 6 Monate nach Eingang. Kommt ein Auftrag zustande, gelten die gesetzlichen Aufbewahrungsfristen (z. B. 6 bzw. 10 Jahre für Geschäftsunterlagen).</p>
 <h2>5. Kontakt per WhatsApp oder Telefon</h2>
 <p>Wenn Sie uns über WhatsApp schreiben, verarbeitet die WhatsApp Ireland Ltd. (Meta) Ihre Daten nach deren eigenen Datenschutzbestimmungen; dabei kann eine Übermittlung in die USA erfolgen. Wir nutzen Ihre Nachrichten nur zur Bearbeitung Ihrer Anfrage. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Alternativ erreichen Sie uns telefonisch.</p>
@@ -464,10 +467,11 @@ def main():
         import re
         mm = re.search(r'window\.' + name + r' = ("[^"]*");', cur)
         return json.loads(mm.group(1)) if mm else ''
-    hook = os.environ.get('N8N_WEBHOOK_URL', '').strip() or keep('ANGEBOT_WEBHOOK')
+    endpoint = os.environ.get('FORM_ENDPOINT', '').strip() or keep('ANGEBOT_ENDPOINT') or '/api/cerere'
     ga = os.environ.get('GA_MEASUREMENT_ID', '').strip() or keep('GA_ID')
-    cfg.write_text('// Adresse des n8n-Webhooks für das Angebotsformular. Leer = Testbetrieb (Versand per WhatsApp).\n'
-                   f'window.ANGEBOT_WEBHOOK = {json.dumps(hook)};\n'
+    cfg.write_text('// Server-Funktion für das Angebotsformular (nie die n8n-Adresse hier eintragen!).\n'
+                   '// Auf *.github.io gibt es keine Server-Funktion: dort läuft das Formular im Testbetrieb (WhatsApp).\n'
+                   f'window.ANGEBOT_ENDPOINT = {json.dumps(endpoint)};\n'
                    '// Google-Analytics-4-Messungs-ID, z. B. "G-XXXXXXXXXX". Leer = kein Analytics und kein Cookie-Hinweis.\n'
                    f'window.GA_ID = {json.dumps(ga)};\n', encoding='utf-8')
     (OUT / '.nojekyll').write_text('', encoding='utf-8')

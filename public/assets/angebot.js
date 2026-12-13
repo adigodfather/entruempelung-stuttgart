@@ -1,6 +1,8 @@
 /* Entrümpelung Stuttgart – Angebotsformular (5 Schritte)
- * Versand: POST (multipart/form-data) an window.ANGEBOT_WEBHOOK (siehe assets/config.js).
- * Ist keine Adresse eingetragen, läuft das Formular im Testbetrieb und bietet den Versand per WhatsApp an.
+ * Versand: POST (multipart/form-data) an die eigene Server-Funktion window.ANGEBOT_ENDPOINT (/api/cerere).
+ * Die Funktion hängt den geheimen Header an und leitet an n8n weiter; der Browser kennt n8n nicht.
+ * Ohne Funktion (leer oder auf *.github.io) läuft das Formular im Testbetrieb und bietet WhatsApp an.
+ * Fotos: höchstens 10, nur Bilder, im Browser verkleinert (JPEG, zuerst 1600 px; wird es zusammen zu groß, kleiner).
  */
 (function () {
   'use strict';
@@ -8,7 +10,8 @@
   if (!form) return;
   var T = JSON.parse(document.getElementById('of-t').textContent);
   var WA = '4917641682227';
-  var MAX_PHOTOS = 10, MAX_MB = 25;
+  var MAX_PHOTOS = 10, MAX_MB = 80, T0 = Date.now();
+  var BUDGET = 3.6 * 1048576; // alle Fotos zusammen (Server-Grenze 4,5 MB)
   var S = { step: 0, type: '', floors: '', ex: [0, 0, 0, 0, 0, 0], apt: '', more: '', lift: '', park: '', date: '', flex: false, mo: 0, lat: '', lon: '', photos: [] };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -63,6 +66,7 @@
       [T.sDetails, details()],
       [T.sContact, [val('name'), val('phone'), val('place')].filter(Boolean).join(' · ')],
       [T.sDate, S.flex ? T.flexible : (S.date ? fmtDate(S.date) : '')],
+      [T.sMsg, val('msg')],
       [T.sPhotos, S.photos.length ? String(S.photos.length) : '']
     ];
   }
@@ -128,7 +132,7 @@
     if (b.classList.contains('geo-btn')) { locate(b); return; }
   });
   form.elements.more.addEventListener('input', function () { S.more = this.value; renderSummary(); });
-  ['name', 'phone', 'place'].forEach(function (n) { form.elements[n].addEventListener('input', renderSummary); });
+  ['name', 'phone', 'place', 'msg'].forEach(function (n) { form.elements[n].addEventListener('input', renderSummary); });
 
   function locate(b) {
     if (!navigator.geolocation) { b.textContent = T.geoFail; return; }
@@ -166,10 +170,57 @@
       sprache: T.lang, objekt: S.type, etagen: S.floors,
       keller: S.ex[0], dachboden: S.ex[1], kellerabteil: S.ex[2], garage: S.ex[3], gartenhaus: S.ex[4], sonstige: S.ex[5],
       wohnung_etage: S.apt === 'more' ? (S.more || '13+') : S.apt, aufzug: S.lift, parken: S.park,
-      name: val('name'), telefon: val('phone'), adresse: val('place'), lat: S.lat, lon: S.lon,
-      termin: S.flex ? 'flexibel' : S.date, fotos_anzahl: S.photos.length, einwilligung: 'ja',
-      zusammenfassung: details(), gesendet: new Date().toISOString()
+      name: val('name'), telefon: val('phone'), adresse: val('place'), nachricht: val('msg'), lat: S.lat, lon: S.lon,
+      termin: S.flex ? 'flexibel' : S.date, fotos_anzahl: S.photos.length, einwilligung: form.elements.consent.checked ? 'ja' : 'nein',
+      zusammenfassung: details(), gesendet: new Date().toISOString(), dauer_ms: Date.now() - T0, website: form.elements.website.value
     };
+  }
+
+  // Foto verkleinern (längste Seite side, JPEG). Klappt das nicht, wird das Original nur bis 3 MB genommen.
+  function shrink(f, side, q) {
+    return new Promise(function (res) {
+      var url = URL.createObjectURL(f), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { res(b ? { blob: b, name: f.name.replace(/\.[^.]+$/, '') + '.jpg' } : fallback(f)); }, 'image/jpeg', q);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); res(fallback(f)); };
+      img.src = url;
+    });
+  }
+  function fallback(f) { return /^image\/(jpeg|png|webp)$/.test(f.type) && f.size <= 3 * 1048576 ? { blob: f, name: f.name } : null; }
+  // so lange kleiner rechnen, bis alle Fotos zusammen ins Budget passen
+  function shrinkAll(fs) {
+    var steps = [[1600, .82], [1280, .78], [1024, .72], [800, .66], [640, .6]];
+    function attempt(n) {
+      return Promise.all(fs.map(function (f) { return shrink(f, steps[n][0], steps[n][1]); })).then(function (imgs) {
+        imgs = imgs.filter(Boolean);
+        var tot = imgs.reduce(function (a, x) { return a + x.blob.size; }, 0);
+        if (tot <= BUDGET) return imgs;
+        if (n < steps.length - 1) return attempt(n + 1);
+        while (imgs.length && tot > BUDGET) tot -= imgs.pop().blob.size;
+        return imgs;
+      });
+    }
+    return fs.length ? attempt(0) : Promise.resolve([]);
+  }
+
+  // einfache Sperre im Browser: höchstens 3 Anfragen pro Stunde
+  function limited() {
+    try {
+      var now = Date.now(), l = JSON.parse(localStorage.getItem('of-sent') || '[]').filter(function (x) { return now - x < 3600e3; });
+      return l.length >= 3;
+    } catch (e) { return false; }
+  }
+  function remember() {
+    try {
+      var now = Date.now(), l = JSON.parse(localStorage.getItem('of-sent') || '[]').filter(function (x) { return now - x < 3600e3; });
+      l.push(now); localStorage.setItem('of-sent', JSON.stringify(l));
+    } catch (e) { }
   }
 
   function waText() {
@@ -190,22 +241,39 @@
     $('h2', d).focus();
   }
 
+  function endpoint() {
+    var u = (window.ANGEBOT_ENDPOINT || '').trim();
+    if (!u || /\.github\.io$/.test(location.hostname) || location.protocol === 'file:') return '';
+    return u;
+  }
+
+  function fail(msg) {
+    fwd.disabled = false; fwd.textContent = T.send;
+    setErr(msg || T.errSend);
+    $('.of-err-wa').hidden = false; $('.of-err-wa').href = waText();
+  }
+
   function send() {
-    if (form.elements.website.value) { finish(false); return; } // Spam-Schutz
-    var url = (window.ANGEBOT_WEBHOOK || '').trim();
+    if (form.elements.website.value) { finish(false); return; } // Spam-Schutz: verstecktes Feld ausgefüllt
+    var url = endpoint();
     if (!url) { finish(true); return; }
-    var fd = new FormData(), p = payload();
-    Object.keys(p).forEach(function (k) { fd.append(k, String(p[k])); });
-    S.photos.forEach(function (f, i) { fd.append('foto_' + (i + 1), f, f.name); });
-    fwd.disabled = true; fwd.textContent = T.sending;
-    fetch(url, { method: 'POST', body: fd }).then(function (r) {
-      if (!r.ok) throw new Error(r.status);
-      finish(false);
-    }).catch(function () {
-      fwd.disabled = false; fwd.textContent = T.send;
-      setErr(T.errSend);
-      $('.of-err-wa').hidden = false; $('.of-err-wa').href = waText();
-    });
+    if (limited()) { fail(T.errLimit); return; }
+    fwd.disabled = true; fwd.textContent = S.photos.length ? T.preparing : T.sending;
+    shrinkAll(S.photos).then(function (imgs) {
+      var fd = new FormData(), p = payload();
+      p.fotos_anzahl = imgs.length;
+      Object.keys(p).forEach(function (k) { fd.append(k, String(p[k])); });
+      imgs.forEach(function (x, i) { fd.append('foto_' + (i + 1), x.blob, x.name); });
+      fwd.textContent = T.sending;
+      return fetch(url, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } });
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 429) throw new Error('limit');
+        if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+        remember();
+        finish(false);
+      });
+    }).catch(function (err) { fail(err && err.message === 'limit' ? T.errLimit : ''); });
   }
 
   render();

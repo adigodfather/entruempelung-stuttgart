@@ -1,0 +1,1500 @@
+{
+  "name": "Matthias — cereri",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "matthias-cereri",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "bc675827-80e4-5c25-931e-3278b50cfa9a",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "92187934-b8b8-5572-92d3-6a2371a606e5",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ALEGE_CREDENTIAL",
+          "name": "Header Auth ANDREI MATEI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "24a3b42e-8338-4464-ac93-4fcf0169fff4",
+              "name": "chatId",
+              "value": "PUNE_AICI_CHAT_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "27256071-26ed-54a2-ae0a-db05c7966a5a",
+      "name": "Setări",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ],
+      "notes": "Aici pui chat ID-ul lui Matthias (îl afli după ce scrie /start botului).",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Verifică datele primite de la site și pregătește mesajul pentru Telegram\nconst wh = $('Webhook').first();\nconst body = wh.json.body || {};\nlet d;\ntry { d = typeof body.data === 'string' ? JSON.parse(body.data) : (body.data || body); } catch (e) { d = null; }\nconst errors = [];\nif (!d || typeof d !== 'object') { d = {}; errors.push('date lipsă sau stricate'); }\nconst s = (k, max = 300) => String(d[k] ?? '').trim().slice(0, max);\nconst name = s('name', 120), tel = s('telefon', 40), adr = s('adresse', 200), obj = s('objekt', 20);\nif (!name) errors.push('nume');\nif (tel.replace(/[^0-9]/g, '').length < 6) errors.push('telefon');\nif (!adr) errors.push('adresă');\nif (!['haus', 'wohnung'].includes(obj)) errors.push('tip clădire');\nif (s('einwilligung') !== 'ja') errors.push('acord DSGVO');\n\nconst esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst yn = (v) => v === 'ja' ? 'da' : v === 'nein' ? 'nu' : '–';\nconst n = (k) => Number(d[k] || 0);\nconst photoKeys = Object.keys(wh.binary || {}).filter((k) => /^foto_\\d+$/.test(k))\n  .sort((a, b) => Number(a.split('_')[1]) - Number(b.split('_')[1])).slice(0, 10);\n\nlet cladire, detalii = [];\nif (obj === 'haus') {\n  cladire = 'Casă';\n  if (s('etagen')) detalii.push('Etaje: ' + s('etagen'));\n  [['keller', 'Pivniță'], ['dachboden', 'Pod'], ['kellerabteil', 'Boxă'], ['garage', 'Garaj'], ['gartenhaus', 'Șopron'], ['sonstige', 'Altele']]\n    .forEach(([k, l]) => { if (n(k) > 0) detalii.push(l + ': ' + n(k)); });\n} else {\n  cladire = 'Apartament';\n  const et = s('wohnung_etage');\n  if (et) detalii.push('Etaj: ' + (et === '0' ? 'parter' : et));\n  detalii.push('Lift: ' + yn(s('aufzug')));\n}\nconst termin = s('termin') === 'flexibel' ? 'flexibil' : (s('termin') ? new Date(s('termin') + 'T12:00:00').toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '–');\nconst primit = new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' });\nconst lat = s('lat', 20), lon = s('lon', 20);\nconst telLink = tel.replace(/[^0-9+]/g, '');\nconst waNum = telLink.replace(/^\\+/, '').replace(/^00/, '').replace(/^0/, '49');\nconst maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(lat && lon ? lat + ',' + lon : adr);\n\nconst lines = [\n  '🏠 <b>Cerere nouă de ofertă</b>',\n  '',\n  '👤 <b>' + esc(name) + '</b>',\n  '📞 <a href=\"tel:' + esc(telLink) + '\">' + esc(tel) + '</a> · <a href=\"https://wa.me/' + esc(waNum) + '\">WhatsApp</a>',\n  '📍 ' + esc(adr) + ' · <a href=\"' + esc(maps) + '\">hartă</a>' + (lat && lon ? ' (GPS)' : ''),\n  '',\n  '🏢 ' + cladire + (detalii.length ? ': ' + esc(detalii.join(', ')) : ''),\n  '🚗 Parcare în apropiere: ' + yn(s('parken')),\n  '📅 Data dorită: ' + esc(termin),\n  '📷 Poze: ' + photoKeys.length,\n];\nconst msg = s('nachricht', 1000);\nif (msg) lines.push('', '💬 <i>' + esc(msg) + '</i>');\nlines.push('', '🌐 ' + esc(s('sprache', 5).toUpperCase() || '–') + ' · primit ' + esc(primit));\n\nreturn [{ json: {\n  ok: errors.length === 0,\n  errors,\n  text: lines.join('\\n').slice(0, 4000),\n  caption: '📷 ' + esc(name) + ' · ' + esc(adr).slice(0, 200),\n  photoKeys,\n  row: {\n    primit, nume: name, telefon: tel, adresa: adr, cladire, detalii: detalii.join(', '),\n    parcare: yn(s('parken')), data_dorita: termin, mesaj: msg, limba: s('sprache', 5), poze: photoKeys.length,\n    gps: lat && lon ? lat + ',' + lon : '', stare: 'nouă'\n  }\n} }];\n"
+      },
+      "id": "05eadc02-2b1f-5225-aeb7-289d84fb360f",
+      "name": "Verifică datele",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "de7a219c-f990-4f28-b445-db0ea9ff26be",
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "fb77e4bd-1c72-5d7b-b35b-f10fceae4c35",
+      "name": "Date corecte?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'invalid', message: 'Date lipsă sau greșite: ' + $json.errors.join(', ') }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "908623ee-7145-5762-ad70-4f2fb926161e",
+      "name": "Răspuns: eroare",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Setări').first().json.chatId }}",
+        "text": "={{ $('Verifică datele').first().json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "60925a81-a4a0-5248-8c20-d1e2187077f1",
+      "name": "Telegram: mesaj",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        200
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "ALEGE_CREDENTIAL",
+          "name": "ANDREI_MATEI_BOT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Matthias cereri"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "primit": "={{ $('Verifică datele').first().json.row.primit }}",
+            "nume": "={{ $('Verifică datele').first().json.row.nume }}",
+            "telefon": "={{ $('Verifică datele').first().json.row.telefon }}",
+            "adresa": "={{ $('Verifică datele').first().json.row.adresa }}",
+            "cladire": "={{ $('Verifică datele').first().json.row.cladire }}",
+            "detalii": "={{ $('Verifică datele').first().json.row.detalii }}",
+            "parcare": "={{ $('Verifică datele').first().json.row.parcare }}",
+            "data_dorita": "={{ $('Verifică datele').first().json.row.data_dorita }}",
+            "mesaj": "={{ $('Verifică datele').first().json.row.mesaj }}",
+            "limba": "={{ $('Verifică datele').first().json.row.limba }}",
+            "poze": "={{ $('Verifică datele').first().json.row.poze }}",
+            "gps": "={{ $('Verifică datele').first().json.row.gps }}",
+            "stare": "={{ $('Verifică datele').first().json.row.stare }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "primit",
+              "displayName": "primit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nume",
+              "displayName": "nume",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "telefon",
+              "displayName": "telefon",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "adresa",
+              "displayName": "adresa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cladire",
+              "displayName": "cladire",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "detalii",
+              "displayName": "detalii",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "parcare",
+              "displayName": "parcare",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "data_dorita",
+              "displayName": "data_dorita",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mesaj",
+              "displayName": "mesaj",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "limba",
+              "displayName": "limba",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "poze",
+              "displayName": "poze",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "gps",
+              "displayName": "gps",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stare",
+              "displayName": "stare",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1b63afb8-df8d-5ab3-a09d-d22e4b1a6867",
+      "name": "Salvează în Data Table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "b060344a-2882-561d-a577-405c263caa83",
+      "name": "Răspuns: ok",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// O poză pe item (maximum 10), cu datele binare din Webhook\nconst v = $('Verifică datele').first().json;\nconst bin = $('Webhook').first().binary || {};\nconst keys = v.photoKeys.filter((k) => bin[k]);\nreturn keys.map((k, i) => ({\n  json: { i: i + 1, n: keys.length, caption: v.caption },\n  binary: { data: bin[k] },\n}));\n"
+      },
+      "id": "b932db2d-9782-573d-a9b2-dfb17d1f91a1",
+      "name": "Poze câte una",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        200
+      ],
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "16ea0b4f-1c97-40dd-bb6c-cceae0d8df3b",
+              "leftValue": "={{ $json.n }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              },
+              "rightValue": 1
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3ecb2a11-ffb2-509b-9014-44d3c115b452",
+      "name": "Mai multe poze?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendPhoto",
+        "chatId": "={{ $('Setări').first().json.chatId }}",
+        "binaryData": true,
+        "binaryPropertyName": "data",
+        "additionalFields": {
+          "caption": "={{ $json.caption }}",
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "5ae2da31-60c4-5634-9cf2-d10cbc7ac4ba",
+      "name": "Telegram: o poză",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1980,
+        400
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "ALEGE_CREDENTIAL",
+          "name": "ANDREI_MATEI_BOT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendPhoto",
+        "chatId": "={{ $('Setări').first().json.chatId }}",
+        "binaryData": true,
+        "binaryPropertyName": "data",
+        "additionalFields": {
+          "disable_notification": true
+        }
+      },
+      "id": "103eef05-6ae5-5e34-83f4-7f1d2e20391d",
+      "name": "Telegram: urcă pozele (temporar)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1980,
+        100
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "ALEGE_CREDENTIAL",
+          "name": "ANDREI_MATEI_BOT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Adună file_id-urile pozelor urcate (pentru album) și mesajele temporare de șters\nconst items = $input.all();\nconst ids = [], msgIds = [];\nfor (const it of items) {\n  const r = it.json.result || it.json;\n  const p = (r.photo || []);\n  if (p.length) ids.push(p[p.length - 1].file_id);\n  if (r.message_id) msgIds.push(r.message_id);\n}\nreturn [{ json: { ids, msgIds, n: ids.length, caption: $('Poze câte una').first().json.caption } }];\n"
+      },
+      "id": "0bdf4613-66c1-5cb9-b6bb-19bc6eb4a24a",
+      "name": "Adună ID-uri",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Un item pentru fiecare mesaj temporar\nreturn $input.first().json.msgIds.map((m) => ({ json: { messageId: String(m) } }));\n"
+      },
+      "id": "ed2b93ce-ee3d-5b6e-bffc-a2e48ef206c2",
+      "name": "Mesaje temporare",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "deleteMessage",
+        "chatId": "={{ $('Setări').first().json.chatId }}",
+        "messageId": "={{ $json.messageId }}"
+      },
+      "id": "240d693a-60e9-5113-885a-340916eeace8",
+      "name": "Telegram: șterge temporarele",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2640,
+        100
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "ALEGE_CREDENTIAL",
+          "name": "ANDREI_MATEI_BOT"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Înapoi la un singur item cu lista de poze pentru album\nreturn [{ json: $('Adună ID-uri').first().json }];\n"
+      },
+      "id": "7bc6be8c-2393-5969-b944-0736b3976bcd",
+      "name": "Un singur item",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cb256892-c564-4bc2-8048-5790b4186408",
+                    "leftValue": "={{ $json.n }}",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "rightValue": 2
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "2 poze"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4c80748e-f41d-4798-90b5-7ad845e3fc66",
+                    "leftValue": "={{ $json.n }}",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "rightValue": 3
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "3 poze"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7bebacb6-6760-4594-8d72-a1b09aacce58",
+                    "leftValue": "={{ $json.n }}",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "rightValue": 4
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "4 poze"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6507368c-2fd6-4a0c-989d-f8edf1a1eeb6",
+                    "leftValue": "={{ $json.n }}",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "rightValue": 5
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "5 poze"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f38ab90a-89ef-4830-8b2f-0be239792f9a",
+                    "leftValue": "={{ $json.n }}",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "rightValue": 6
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "6 poze"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "26af881d-ad56-47e3-beca-f81153bff098",
+                    "leftValue": "={{ $json.n }}",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "rightValue": 7
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "7 poze"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "253cf5ea-76f1-464e-999c-2f1c48570d5c",
+                    "leftValue": "={{ $json.n }}",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "rightValue": 8
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "8 poze"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ab9dda50-ce02-4de9-b64b-e6f7176d31dc",
+                    "leftValue": "={{ $json.n }}",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "rightValue": 9
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "9 poze"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "bb96e37c-93fb-439b-8547-d1fdc08de43b",
+                    "leftValue": "={{ $json.n }}",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "rightValue": 10
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "10 poze"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d4d49c19-a59a-5b16-bfc6-5ecf4ac0b289",
+      "name": "Câte poze?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3080,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMediaGroup",
+        "chatId": "={{ $('Setări').first().json.chatId }}",
+        "media": {
+          "media": [
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[0] }}",
+              "additionalFields": {
+                "caption": "={{ $json.caption }}",
+                "parse_mode": "HTML"
+              }
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[1] }}",
+              "additionalFields": {}
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "0ee55969-4036-54d1-80f6-3835abc34aeb",
+      "name": "Album 2 poze",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3320,
+        -300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "ALEGE_CREDENTIAL",
+          "name": "ANDREI_MATEI_BOT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMediaGroup",
+        "chatId": "={{ $('Setări').first().json.chatId }}",
+        "media": {
+          "media": [
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[0] }}",
+              "additionalFields": {
+                "caption": "={{ $json.caption }}",
+                "parse_mode": "HTML"
+              }
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[1] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[2] }}",
+              "additionalFields": {}
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "1c89eeb7-021c-5542-95b2-248d9ea3ce0b",
+      "name": "Album 3 poze",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3320,
+        -190
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "ALEGE_CREDENTIAL",
+          "name": "ANDREI_MATEI_BOT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMediaGroup",
+        "chatId": "={{ $('Setări').first().json.chatId }}",
+        "media": {
+          "media": [
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[0] }}",
+              "additionalFields": {
+                "caption": "={{ $json.caption }}",
+                "parse_mode": "HTML"
+              }
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[1] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[2] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[3] }}",
+              "additionalFields": {}
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "fd46c63e-9886-5198-b3bc-97c7cf0570fa",
+      "name": "Album 4 poze",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3320,
+        -80
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "ALEGE_CREDENTIAL",
+          "name": "ANDREI_MATEI_BOT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMediaGroup",
+        "chatId": "={{ $('Setări').first().json.chatId }}",
+        "media": {
+          "media": [
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[0] }}",
+              "additionalFields": {
+                "caption": "={{ $json.caption }}",
+                "parse_mode": "HTML"
+              }
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[1] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[2] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[3] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[4] }}",
+              "additionalFields": {}
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "57c4bd30-fff4-5441-9965-88077bdc48c5",
+      "name": "Album 5 poze",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3320,
+        30
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "ALEGE_CREDENTIAL",
+          "name": "ANDREI_MATEI_BOT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMediaGroup",
+        "chatId": "={{ $('Setări').first().json.chatId }}",
+        "media": {
+          "media": [
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[0] }}",
+              "additionalFields": {
+                "caption": "={{ $json.caption }}",
+                "parse_mode": "HTML"
+              }
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[1] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[2] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[3] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[4] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[5] }}",
+              "additionalFields": {}
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "f5376f9f-a8d8-53c6-b886-dee03856894d",
+      "name": "Album 6 poze",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3320,
+        140
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "ALEGE_CREDENTIAL",
+          "name": "ANDREI_MATEI_BOT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMediaGroup",
+        "chatId": "={{ $('Setări').first().json.chatId }}",
+        "media": {
+          "media": [
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[0] }}",
+              "additionalFields": {
+                "caption": "={{ $json.caption }}",
+                "parse_mode": "HTML"
+              }
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[1] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[2] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[3] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[4] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[5] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[6] }}",
+              "additionalFields": {}
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "3d73a978-ace7-5983-ab7e-7a1927d7cdce",
+      "name": "Album 7 poze",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3320,
+        250
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "ALEGE_CREDENTIAL",
+          "name": "ANDREI_MATEI_BOT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMediaGroup",
+        "chatId": "={{ $('Setări').first().json.chatId }}",
+        "media": {
+          "media": [
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[0] }}",
+              "additionalFields": {
+                "caption": "={{ $json.caption }}",
+                "parse_mode": "HTML"
+              }
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[1] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[2] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[3] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[4] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[5] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[6] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[7] }}",
+              "additionalFields": {}
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "d815be27-03e4-511b-8f99-2f4e308c8556",
+      "name": "Album 8 poze",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3320,
+        360
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "ALEGE_CREDENTIAL",
+          "name": "ANDREI_MATEI_BOT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMediaGroup",
+        "chatId": "={{ $('Setări').first().json.chatId }}",
+        "media": {
+          "media": [
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[0] }}",
+              "additionalFields": {
+                "caption": "={{ $json.caption }}",
+                "parse_mode": "HTML"
+              }
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[1] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[2] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[3] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[4] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[5] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[6] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[7] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[8] }}",
+              "additionalFields": {}
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "5dfcc1d0-b251-5cb0-b709-e7d3756ae586",
+      "name": "Album 9 poze",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3320,
+        470
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "ALEGE_CREDENTIAL",
+          "name": "ANDREI_MATEI_BOT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMediaGroup",
+        "chatId": "={{ $('Setări').first().json.chatId }}",
+        "media": {
+          "media": [
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[0] }}",
+              "additionalFields": {
+                "caption": "={{ $json.caption }}",
+                "parse_mode": "HTML"
+              }
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[1] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[2] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[3] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[4] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[5] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[6] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[7] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[8] }}",
+              "additionalFields": {}
+            },
+            {
+              "type": "photo",
+              "media": "={{ $json.ids[9] }}",
+              "additionalFields": {}
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "3a62158b-a89f-509d-b106-e8d8bacad3b2",
+      "name": "Album 10 poze",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3320,
+        580
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "ALEGE_CREDENTIAL",
+          "name": "ANDREI_MATEI_BOT"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Setări",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Setări": {
+      "main": [
+        [
+          {
+            "node": "Verifică datele",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verifică datele": {
+      "main": [
+        [
+          {
+            "node": "Date corecte?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date corecte?": {
+      "main": [
+        [
+          {
+            "node": "Telegram: mesaj",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Răspuns: eroare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: mesaj": {
+      "main": [
+        [
+          {
+            "node": "Salvează în Data Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvează în Data Table": {
+      "main": [
+        [
+          {
+            "node": "Răspuns: ok",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Răspuns: ok": {
+      "main": [
+        [
+          {
+            "node": "Poze câte una",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poze câte una": {
+      "main": [
+        [
+          {
+            "node": "Mai multe poze?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mai multe poze?": {
+      "main": [
+        [
+          {
+            "node": "Telegram: urcă pozele (temporar)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram: o poză",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: urcă pozele (temporar)": {
+      "main": [
+        [
+          {
+            "node": "Adună ID-uri",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Adună ID-uri": {
+      "main": [
+        [
+          {
+            "node": "Mesaje temporare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mesaje temporare": {
+      "main": [
+        [
+          {
+            "node": "Telegram: șterge temporarele",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: șterge temporarele": {
+      "main": [
+        [
+          {
+            "node": "Un singur item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un singur item": {
+      "main": [
+        [
+          {
+            "node": "Câte poze?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Câte poze?": {
+      "main": [
+        [
+          {
+            "node": "Album 2 poze",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Album 3 poze",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Album 4 poze",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Album 5 poze",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Album 6 poze",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Album 7 poze",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Album 8 poze",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Album 9 poze",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Album 10 poze",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "tags": [
+    {
+      "name": "matthias"
+    }
+  ],
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,121 @@
+/**
+ * Server-Funktion für das Angebotsformular (Vercel Function): POST /api/cerere
+ *
+ * Nimmt das Formular vom Browser an, prüft es (Spam-Schutz, Pflichtfelder, Fotos),
+ * hängt den geheimen Header an und leitet alles an den n8n-Webhook weiter.
+ * Der Browser sieht weder die n8n-Adresse noch den Schlüssel.
+ *
+ * Umgebungsvariablen (NIE in Dateien im Repo eintragen):
+ *   N8N_WEBHOOK_URL    Adresse des n8n-Webhooks (Production URL des Webhook-Knotens)
+ *   N8N_HEADER_NAME    Name des Headers aus dem n8n-Credential „Header Auth ANDREI MATEI“
+ *   N8N_HEADER_VALUE   Wert dieses Headers
+ *   ALLOWED_ORIGINS    optional, Komma-Liste erlaubter Herkünfte, z. B. https://www.example.com
+ * Lokal: Datei .env.local im Projektordner (steht in .gitignore). Online: Vercel → Project → Settings → Environment Variables.
+ */
+
+const MAX_PHOTOS = 10;
+const MAX_PHOTO_BYTES = 3 * 1024 * 1024;   // pro Foto (im Browser schon verkleinert)
+const MAX_BODY_BYTES = 4.5 * 1024 * 1024;  // Grenze von Vercel für Funktionen
+const MIN_FILL_MS = 4000;                   // schneller ausgefüllt = wahrscheinlich ein Bot
+const RATE_MAX = 5, RATE_WINDOW_MS = 10 * 60 * 1000;
+
+const FIELDS = {
+  sprache: 5, objekt: 20, etagen: 10, keller: 3, dachboden: 3, kellerabteil: 3, garage: 3, gartenhaus: 3, sonstige: 3,
+  wohnung_etage: 10, aufzug: 10, parken: 10, name: 120, telefon: 40, adresse: 200, nachricht: 1000,
+  lat: 20, lon: 20, termin: 20, zusammenfassung: 600, gesendet: 40
+};
+
+// Einfache Sperre pro IP (gilt je Server-Instanz; für harten Schutz zusätzlich eine Vercel-Firewall-Regel)
+const hits = new Map();
+function rateLimited(ip) {
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  list.push(now);
+  hits.set(ip, list);
+  if (hits.size > 5000) hits.clear();
+  return list.length > RATE_MAX;
+}
+
+function json(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
+  });
+}
+
+function originAllowed(request) {
+  const env = process.env;
+  const origin = request.headers.get('origin');
+  if (!origin) return true; // manche Browser senden bei gleicher Herkunft keinen Origin
+  const self = new URL(request.url).origin;
+  const extra = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  return origin === self || extra.includes(origin);
+}
+
+export async function POST(request) {
+  const env = process.env;
+  if (!env.N8N_WEBHOOK_URL || !env.N8N_HEADER_NAME || !env.N8N_HEADER_VALUE) {
+    return json({ ok: false, error: 'config', message: 'Server ist noch nicht eingerichtet (Umgebungsvariablen fehlen).' }, 500);
+  }
+  if (!originAllowed(request)) return json({ ok: false, error: 'origin' }, 403);
+  const len = Number(request.headers.get('content-length') || 0);
+  if (len > MAX_BODY_BYTES) return json({ ok: false, error: 'too_large' }, 413);
+  const ip = (request.headers.get('x-real-ip') || request.headers.get('x-forwarded-for') || 'local').split(',')[0].trim();
+  if (rateLimited(ip)) return json({ ok: false, error: 'limit' }, 429);
+
+  let form;
+  try { form = await request.formData(); } catch { return json({ ok: false, error: 'bad_request' }, 400); }
+
+  // Spam-Schutz: verstecktes Feld ausgefüllt oder viel zu schnell → still „ok“, aber nichts weiterleiten
+  const dauer = Number(form.get('dauer_ms') || 0);
+  if ((form.get('website') || '').toString().trim() || dauer < MIN_FILL_MS) return json({ ok: true });
+
+  const data = {};
+  for (const [k, max] of Object.entries(FIELDS)) data[k] = (form.get(k) || '').toString().trim().slice(0, max);
+
+  const missing = [];
+  if (!data.name) missing.push('name');
+  if (data.telefon.replace(/[^0-9]/g, '').length < 6) missing.push('telefon');
+  if (!data.adresse) missing.push('adresse');
+  if (!['haus', 'wohnung'].includes(data.objekt)) missing.push('objekt');
+  if ((form.get('einwilligung') || '').toString() !== 'ja') missing.push('einwilligung');
+  if (missing.length) return json({ ok: false, error: 'invalid', fields: missing }, 400);
+
+  const photos = [];
+  for (const [k, v] of form.entries()) {
+    if (!/^foto_\d+$/.test(k) || typeof v === 'string') continue;
+    if (!/^image\/(jpeg|png|webp)$/.test(v.type) || v.size > MAX_PHOTO_BYTES) continue;
+    photos.push(v);
+    if (photos.length >= MAX_PHOTOS) break;
+  }
+  data.fotos_anzahl = String(photos.length);
+  data.einwilligung = 'ja';
+
+  const out = new FormData();
+  out.append('data', JSON.stringify(data));
+  photos.forEach((f, i) => out.append('foto_' + (i + 1), f, 'foto_' + (i + 1) + (f.type === 'image/png' ? '.png' : f.type === 'image/webp' ? '.webp' : '.jpg')));
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 25000);
+  try {
+    const r = await fetch(env.N8N_WEBHOOK_URL, {
+      method: 'POST',
+      body: out,
+      headers: { [env.N8N_HEADER_NAME]: env.N8N_HEADER_VALUE },
+      signal: ctrl.signal
+    });
+    const answer = await r.json().catch(() => ({}));
+    if (!r.ok || answer.ok === false) {
+      return json({ ok: false, error: 'n8n', status: r.status, message: answer.message || '' }, 502);
+    }
+    return json({ ok: true });
+  } catch (e) {
+    return json({ ok: false, error: 'n8n_unreachable' }, 502);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export function GET() {
+  return json({ ok: false, error: 'method' }, 405);
+}
