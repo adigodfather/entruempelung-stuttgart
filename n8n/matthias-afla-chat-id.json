@@ -1,0 +1,76 @@
+{
+  "name": "Matthias — afla chat ID",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "d67b09b1-0314-4ff4-8c2f-3a2eb46532a7",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "952f4da3-18fd-4a50-8425-254cd20f3401",
+      "credentials": {
+        "telegramApi": {
+          "id": "ALEGE_CREDENTIAL",
+          "name": "ANDREI_MATEI_BOT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "=Bună, {{ $json.message.from.first_name || '' }}! Chat ID-ul tău este: {{ $json.message.chat.id }}\nTrimite acest număr lui Adi.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "4b4f153f-3271-4022-a6f7-c172d977b577",
+      "name": "Răspunde cu chat ID",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "ALEGE_CREDENTIAL",
+          "name": "ANDREI_MATEI_BOT"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Răspunde cu chat ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "matthias"
+    }
+  ],
+  "pinData": {}
+}
