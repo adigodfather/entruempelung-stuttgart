@@ -16,6 +16,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'src'))
 from pkg_icons import ICONS  # noqa: E402
+import seo_content as SC  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
@@ -209,7 +210,14 @@ def footer(page, lang, offer_bar=True):
     home = rel(page, PATHS[lang]['home'])
     bar = (f'<div class="mbar"><a class="btn btn-gold" href="{rel(page, PATHS[lang]["offer"])}">{e(t["offer"])}</a>'
            f'<a class="btn btn-wa" href="{WA}" target="_blank" rel="noopener">{WA_ICON.format(s=22)}<span>WhatsApp<b>{PHONE}</b></span></a></div>') if offer_bar else ''
-    return f'''<footer class="ftr"><div class="wrap">
+    seo = ''
+    if lang == 'de':
+        seo = ('<div class="ftr-seo wrap"><div><p class="ftr-h">Leistungen</p><ul>'
+               + ''.join(f'<li><a href="{rel(page, "leistungen/" + x["slug"] + "/")}">{e(x["name"])} Stuttgart</a></li>' for x in SC.SERVICES)
+               + '</ul></div><div><p class="ftr-h">Entrümpelung in der Region</p><ul class="ftr-cities">'
+               + ''.join(f'<li><a href="{rel(page, "entruempelung/" + c["slug"] + "/")}">{e(c["name"])}</a></li>' for c in SC.CITIES)
+               + '</ul></div></div>\n')
+    return f'''<footer class="ftr">{seo}<div class="wrap">
 <div><a class="logo" href="{home}"><img class="logo-me" src="{rel(page, "")}assets/img/me-dark.png" width="160" height="85" alt=""><span class="logo-t"><span>Matthias</span><span>Entrümpelung</span></span></a><p class="co">{COMPANY}{"<br>" + DOMAIN if DOMAIN else ""}</p></div>
 <div><p>WhatsApp / Tel.: <a href="{WA}" target="_blank" rel="noopener">{PHONE}</a></p><p>E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p><p>{ADDR1}</p><p>{e(t["open247"])}</p></div>
 <div class="links"><a href="{rel(page, LEGAL['imp'])}" hreflang="de">{e(m['imp'])}</a><a href="{rel(page, LEGAL['ds'])}" hreflang="de">{e(t['privacy'])}{m['legalNote']}</a><button type="button" class="ck-open">{e(c['settings'])}</button></div>
@@ -281,6 +289,16 @@ def home_page(lang):
     facts = ''.join(f'<li><b data-count="{e(f[0])}">{e(f[0])}</b><span>{e(f[1])}</span></li>' for f in t['facts'])
     steps = ''.join(f'<li><span class="n">{i + 1}</span><span><b>{e(s[0])}</b><p>{e(s[1])}</p></span></li>' for i, s in enumerate(t['steps']))
     mp = MAP_SVG.replace('{aria}', e(mt[0]))
+    faq = ''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in SC.FAQ[lang])
+    city_slugs = {c['name']: c['slug'] for c in SC.CITIES}
+    city_slugs.update({'Esslingen': 'esslingen', 'Kirchheim': 'kirchheim-teck'})
+    svc_links = ''
+    if lang == 'de':
+        groups = (f'<h3>{e(t["citiesTitle"])}</h3><ul class="chips cities">'
+                  + ''.join((f'<li><a href="{p}entruempelung/{city_slugs[n]}/">{e(n)}</a></li>' if n in city_slugs else f'<li>{e(n)}</li>') for n in t['cities'])
+                  + '</ul><h3>Alle Stuttgarter Stadtbezirke</h3><ul class="chips">' + ''.join(f'<li>{e(b)}</li>' for b in SC.STUTTGART_BEZIRKE) + '</ul>'
+                  + f'<p class="more-places">{e(t["citiesMore"])}</p>')
+        svc_links = ('<p class="svc-links">Mehr zu: ' + ' · '.join(f'<a href="{p}leistungen/{x["slug"]}/">{e(x["name"])}</a>' for x in SC.SERVICES) + '</p>')
     body = f'''{header(page, lang, targets)}
 <main id="inhalt">
 <section id="top" class="hero-a" data-phase="0">
@@ -308,6 +326,7 @@ def home_page(lang):
 <h2 class="sec">{e(t['servicesTitle'])}</h2>
 <p class="sub">{e(t['servicesSub'])}</p>
 <ul class="pkgs">{services}</ul>
+{svc_links}
 </div></section>
 
 <section id="gebiet" class="pad bg2"><div class="wrap area">
@@ -326,6 +345,11 @@ def home_page(lang):
 <ol class="steps">{steps}</ol>
 <div class="cta"><div><h2>{e(t['ctaTitle'])}</h2><p>{e(t['ctaSub'])}</p></div><a class="btn" href="{offer}">{e(t['offer'])} →</a></div>
 </div></section>
+
+<section id="fragen" class="pad bg2"><div class="wrap faq">
+<h2 class="sec">{e(SC.FAQ_TITLE[lang])}</h2>
+{faq}
+</div></section>
 </main>
 
 {footer(page, lang)}
@@ -342,7 +366,7 @@ def home_page(lang):
 </body>
 </html>
 '''
-    return page, head(page, lang, m['title'], m['desc'], MAP_CSS, alt_key='home', ld=jsonld(lang)) + body
+    return page, head(page, lang, m['title'], m['desc'], MAP_CSS + LP_CSS, alt_key='home', ld=jsonld(lang) + ld_script(faq_ld(SC.FAQ[lang]))) + body
 
 
 def offer_page(lang):
@@ -444,6 +468,126 @@ def offer_page(lang):
     return page, head(page, lang, m['otitle'], m['odesc'], alt_key='offer') + body
 
 
+def ld_script(obj):
+    data = json.dumps(dict({'@context': 'https://schema.org'}, **obj), ensure_ascii=False)
+    return '<script type="application/ld+json">' + data.replace('</', '<\\/') + '</script>\n'
+
+
+def faq_ld(items):
+    return {'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in items]}
+
+
+def crumbs_ld(items):
+    return {'@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': f'{SITE_URL}/{u}'} for i, (n, u) in enumerate(items)]}
+
+
+def km_from_base(ll):
+    """Luftlinie in km von unserem Sitz in Weinstadt."""
+    import math
+    a, b = (48.8114, 9.3797), ll
+    dlat, dlon = math.radians(b[0] - a[0]), math.radians(b[1] - a[1])
+    h = math.sin(dlat / 2) ** 2 + math.cos(math.radians(a[0])) * math.cos(math.radians(b[0])) * math.sin(dlon / 2) ** 2
+    return round(2 * 6371 * math.asin(math.sqrt(h)))
+
+
+LP_CSS = (SRC / 'lp.css').read_text(encoding='utf-8')
+
+
+def lp_page(kind, item):
+    """Landingpage für eine Leistung (kind='svc') oder einen Ort (kind='city'), nur Deutsch."""
+    lang = 'de'
+    t = SITE[lang]
+    if kind == 'svc':
+        page = f'leistungen/{item["slug"]}/'
+        crumbs = [('Startseite', ''), ('Leistungen', '#leistungen'), (item['name'], page)]
+        title, desc, h1, intro = item['title'], item['desc'], item['h1'], item['intro']
+        photo = item['photo']
+    else:
+        page = f'entruempelung/{item["slug"]}/'
+        n = item['name']
+        crumbs = [('Startseite', ''), ('Einsatzgebiet', '#gebiet'), (f'Entrümpelung {n}', page)]
+        title = f'Entrümpelung {n} & Haushaltsauflösung | Matthias Entrümpelung'
+        desc = (f'Entrümpelung und Haushaltsauflösung in {n} ({item["kreis"]}): Wohnungen, Häuser, Keller und Garagen, '
+                f'besenrein übergeben. Rund um die Uhr erreichbar, Angebot per Foto.')
+        h1 = f'Entrümpelung in {n}'
+        intro = item['text']
+        photo = PAIRS[sum(map(ord, item['slug'])) % len(PAIRS)][0]
+    p = rel(page, '')
+    offer = rel(page, PATHS['de']['offer'])
+    targets = {'de': page, 'en': PATHS['en']['home'], 'ro': PATHS['ro']['home']}
+    label = next(x[1] for x in PAIRS if x[0] == photo)
+    crumb_html = ' <span>›</span> '.join(
+        (f'<a href="{p}{u}">{e(nm)}</a>' if i < len(crumbs) - 1 else f'<b aria-current="page">{e(nm)}</b>')
+        for i, (nm, u) in enumerate(crumbs))
+    hero = (f'<section class="lp-hero"><div class="wrap">\n'
+            f'<div><nav class="crumbs" aria-label="Brotkrümel">{crumb_html}</nav>\n<h1>{e(h1)}</h1>\n<p class="lead">{e(intro)}</p>\n'
+            f'<div class="ctas"><a class="btn btn-gold btn-lg" href="{offer}">{e(t["offer"])}</a>'
+            f'<a class="btn btn-wa btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_ICON.format(s=22)}{e(t["waText"])}</a></div></div>\n'
+            f'<div class="lp-ba"><figure><img src="{p}assets/img/{photo}-vorher.jpg" srcset="{p}assets/img/{photo}-vorher-klein.jpg 300w, {p}assets/img/{photo}-vorher.jpg 600w" sizes="(max-width:900px) 50vw, 300px" alt="{e(ALT_IMG["de"][0].format(label))}" width="600" height="800" fetchpriority="high"><figcaption>Vorher</figcaption></figure>'
+            f'<figure><img src="{p}assets/img/{photo}-nachher.jpg" srcset="{p}assets/img/{photo}-nachher-klein.jpg 300w, {p}assets/img/{photo}-nachher.jpg 600w" sizes="(max-width:900px) 50vw, 300px" alt="{e(ALT_IMG["de"][1].format(label))}" width="600" height="800" loading="lazy" decoding="async"><figcaption>Nachher</figcaption></figure></div>\n'
+            f'</div></section>')
+    svc_items = ''.join(f'<li><a href="{p}leistungen/{x["slug"]}/">{e(x["name"])}</a></li>' for x in SC.SERVICES if x is not item)
+    if kind == 'svc':
+        main = ('<h2>Das übernehmen wir</h2><ul class="checks">' + ''.join(f'<li>{e(x)}</li>' for x in item['scope']) + '</ul>'
+                + ''.join(f'<h2>{e(h)}</h2><p>{e(tx)}</p>' for h, tx in item['sections'])
+                + '<h2>Im Einsatz in Stuttgart und Umgebung</h2><p>Unser Sitz ist in Weinstadt. Wir arbeiten in allen Stuttgarter Stadtbezirken '
+                'und im Umkreis von 150 km, zum Beispiel in '
+                + ', '.join(f'<a href="{p}entruempelung/{c["slug"]}/">{e(c["name"])}</a>' for c in SC.CITIES[:12]) + ' und vielen weiteren Orten.</p>')
+        extra = [SC.FAQ['de'][1], SC.FAQ['de'][3]] if 'Was kostet' in item['faq'][-1][0] else [SC.FAQ['de'][0], SC.FAQ['de'][3]]
+        faq_items = item['faq'] + extra
+        side_h, side = 'Weitere Leistungen', svc_items
+        svc_ld = {'@type': 'Service', 'name': f'{item["name"]} Stuttgart', 'serviceType': item['name'], 'description': desc,
+                  'provider': {'@id': f'{SITE_URL}/#business'}, 'url': f'{SITE_URL}/{page}',
+                  'areaServed': {'@type': 'GeoCircle', 'geoMidpoint': {'@type': 'GeoCoordinates', 'latitude': STUTTGART[0], 'longitude': STUTTGART[1]},
+                                 'geoRadius': 150000}}
+    else:
+        n = item['name']
+        km = km_from_base(item['ll'])
+        dist = ('Hier ist unser Sitz, wir sind also in wenigen Minuten bei Ihnen.' if km < 3 else
+                f'Von unserem Sitz in Weinstadt sind es in Luftlinie etwa {km} km bis {n}.')
+        near = [c for c in SC.CITIES if c['slug'] in item['near']]
+        main = (f'<h2>Entrümpelung und Haushaltsauflösung in {e(n)}</h2><p>{e(dist)} Wir räumen Wohnungen, Häuser, Keller, Dachböden und Garagen '
+                f'im ganzen Gebiet von {e(n)} ({e(item["kreis"])}) und übergeben so, wie Sie es brauchen: besenrein, gereinigt oder gestrichen.</p>'
+                f'<h2>Das übernehmen wir in {e(n)}</h2><ul class="checks">'
+                + ''.join(f'<li><a href="{p}leistungen/{x["slug"]}/">{e(x["name"])}</a></li>' for x in SC.SERVICES)
+                + '<li>Rückbau, Bodenbeläge, Bauschutt</li><li>Reinigung, Streichen, Rasenmähen</li></ul>'
+                f'<h2>Zugang, Treppen und Parken</h2><p>{e(item["access"])}</p>'
+                f'<h2>Stadtteile von {e(n)}</h2><ul class="chips">' + ''.join(f'<li>{e(x)}</li>' for x in item['parts']) + '</ul>'
+                f'<p>Wir kommen in alle Stadtteile von {e(n)} und in die umliegenden Gemeinden.</p>'
+                '<h2>In der Nähe</h2><p>Auch in ' + ', '.join(f'<a href="{p}entruempelung/{c["slug"]}/">{e(c["name"])}</a>' for c in near)
+                + f' und in <a href="{p}">Stuttgart</a> sind wir regelmäßig im Einsatz.</p>')
+        faq_items = [
+            (f'Entrümpeln Sie auch in {n}?', f'Ja. {n} liegt in unserem Einsatzgebiet. Wir kommen in alle Stadtteile, zum Beispiel {", ".join(item["parts"][:3])}.'),
+            (f'Wie schnell können Sie in {n} sein?', 'Wir sind rund um die Uhr erreichbar und melden uns schnellstmöglich. '
+             'Den Termin vereinbaren wir mit Ihnen, einen Wunschtermin können Sie direkt im Formular wählen.'),
+            SC.FAQ['de'][0], SC.FAQ['de'][3]]
+        side_h = 'Unsere Leistungen'
+        side = ''.join(f'<li><a href="{p}leistungen/{x["slug"]}/">{e(x["name"])}</a></li>' for x in SC.SERVICES)
+        svc_ld = {'@type': 'Service', 'name': f'Entrümpelung {n}', 'serviceType': 'Entrümpelung und Haushaltsauflösung', 'description': desc,
+                  'provider': {'@id': f'{SITE_URL}/#business'}, 'url': f'{SITE_URL}/{page}',
+                  'areaServed': {'@type': 'City', 'name': n, 'containedInPlace': {'@type': 'AdministrativeArea', 'name': item['kreis']}}}
+    faq = ''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faq_items)
+    steps = ''.join(f'<li><span class="n">{i + 1}</span><span><b>{e(s[0])}</b><p>{e(s[1])}</p></span></li>' for i, s in enumerate(t['steps']))
+    body = (f'{header(page, lang, targets)}\n<main id="inhalt">\n{hero}\n'
+            f'<section class="pad"><div class="wrap lp-body">\n<div>{main}</div>\n'
+            f'<aside class="lp-side"><h2>{e(side_h)}</h2><ul>{side}</ul>\n'
+            f'<p style="margin:0 0 6px;font-size:15px">Rund um die Uhr erreichbar:</p>\n'
+            f'<a class="btn btn-wa" href="{WA}" target="_blank" rel="noopener">{WA_ICON.format(s=20)}{PHONE}</a>\n'
+            f'<a class="btn btn-gold" href="{offer}">{e(t["offer"])}</a></aside>\n</div></section>\n'
+            f'<section class="pad bg2"><div class="wrap">\n<h2 class="sec" style="margin-bottom:30px">{e(t["stepsTitle"])}</h2>\n'
+            f'<ol class="steps">{steps}</ol>\n</div></section>\n'
+            f'<section class="pad"><div class="wrap faq">\n<h2 class="sec">Häufige Fragen</h2>\n{faq}\n'
+            f'<div class="cta"><div><h2>{e(t["ctaTitle"])}</h2><p>{e(t["ctaSub"])}</p></div><a class="btn" href="{offer}">{e(t["offer"])} →</a></div>\n'
+            f'</div></section>\n</main>\n{footer(page, lang)}\n<script src="{p}assets/site.js" defer></script>\n</body>\n</html>\n')
+    ld = ld_script({'@graph': [svc_ld, faq_ld(faq_items), crumbs_ld([(nm, '' if u.startswith('#') else u) for nm, u in crumbs])]})
+    return page, head(page, lang, title, desc, LP_CSS, ld=ld) + body
+
+
+def lp_pages():
+    return [lp_page('svc', x) for x in SC.SERVICES] + [lp_page('city', c) for c in SC.CITIES]
+
+
 PH = lambda s: f'<span class="ph">[{e(s)}]</span>'
 
 
@@ -521,7 +665,7 @@ LIGHT = 'hell/'
 
 
 def build_pages():
-    return [home_page(l) for l in LANGS] + [offer_page(l) for l in LANGS] + [legal_page('imp'), legal_page('ds')]
+    return [home_page(l) for l in LANGS] + [offer_page(l) for l in LANGS] + [legal_page('imp'), legal_page('ds')] + lp_pages()
 
 
 def theme_badge(page, base, lang, light):
@@ -567,6 +711,8 @@ def write_sitemap():
         alts += f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}/{PATHS["de"][key]}"/>'
         for c in LANGS:
             urls.append(f'  <url>\n    <loc>{SITE_URL}/{PATHS[c][key]}</loc>\n    <lastmod>{today}</lastmod>\n    <priority>{prio}</priority>{alts}\n  </url>')
+    for pg, _ in lp_pages():
+        urls.append(f'  <url>\n    <loc>{SITE_URL}/{pg}</loc>\n    <lastmod>{today}</lastmod>\n    <priority>{"0.8" if pg.startswith("leistungen") else "0.7"}</priority>\n  </url>')
     urls.append(f'  <url>\n    <loc>{SITE_URL}/{LEGAL["imp"]}</loc>\n    <lastmod>{today}</lastmod>\n    <priority>0.2</priority>\n  </url>')
     (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
