@@ -30,7 +30,7 @@
         "assignments": {
           "assignments": [
             {
-              "id": "8e907540-f859-4e38-b625-1d80bbbca318",
+              "id": "1001a454-5e57-4478-8979-7bac75248557",
               "name": "chatId",
               "value": "PUNE_AICI_CHAT_ID",
               "type": "string"
@@ -52,7 +52,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Verifică datele primite de la site și pregătește mesajul pentru Telegram\nconst wh = $('Webhook').first();\nconst body = wh.json.body || {};\nlet d;\ntry { d = typeof body.data === 'string' ? JSON.parse(body.data) : (body.data || body); } catch (e) { d = null; }\nconst errors = [];\nif (!d || typeof d !== 'object') { d = {}; errors.push('date lipsă sau stricate'); }\nconst s = (k, max = 300) => String(d[k] ?? '').trim().slice(0, max);\nconst name = s('name', 120), tel = s('telefon', 40), adr = s('adresse', 200), obj = s('objekt', 20);\nif (!name) errors.push('nume');\nif (tel.replace(/[^0-9]/g, '').length < 6) errors.push('telefon');\nif (!adr) errors.push('adresă');\nif (!['haus', 'wohnung'].includes(obj)) errors.push('tip clădire');\nif (s('einwilligung') !== 'ja') errors.push('acord DSGVO');\n\nconst esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst yn = (v) => v === 'ja' ? 'da' : v === 'nein' ? 'nu' : '–';\nconst n = (k) => Number(d[k] || 0);\nconst photoKeys = Object.keys(wh.binary || {}).filter((k) => /^foto_\\d+$/.test(k))\n  .sort((a, b) => Number(a.split('_')[1]) - Number(b.split('_')[1])).slice(0, 20);\n\nlet cladire, detalii = [];\nif (obj === 'haus') {\n  cladire = 'Casă';\n  if (s('etagen')) detalii.push('Etaje: ' + s('etagen'));\n  [['keller', 'Pivniță'], ['dachboden', 'Pod'], ['kellerabteil', 'Boxă'], ['garage', 'Garaj'], ['gartenhaus', 'Șopron'], ['sonstige', 'Altele']]\n    .forEach(([k, l]) => { if (n(k) > 0) detalii.push(l + ': ' + n(k)); });\n} else {\n  cladire = 'Apartament';\n  const et = s('wohnung_etage');\n  if (et) detalii.push('Etaj: ' + (et === '0' ? 'parter' : et));\n  detalii.push('Lift: ' + yn(s('aufzug')));\n}\nconst termin = s('termin') === 'flexibel' ? 'flexibil' : (s('termin') ? new Date(s('termin') + 'T12:00:00').toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '–');\nconst primit = new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' });\nconst lat = s('lat', 20), lon = s('lon', 20);\nconst telLink = tel.replace(/[^0-9+]/g, '');\nconst waNum = telLink.replace(/^\\+/, '').replace(/^00/, '').replace(/^0/, '49');\nconst maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(lat && lon ? lat + ',' + lon : adr);\n\nconst lines = [\n  '🏠 <b>Cerere nouă de ofertă</b>',\n  '',\n  '👤 <b>' + esc(name) + '</b>',\n  '📞 <a href=\"tel:' + esc(telLink) + '\">' + esc(tel) + '</a> · <a href=\"https://wa.me/' + esc(waNum) + '\">WhatsApp</a>',\n  '📍 ' + esc(adr) + ' · <a href=\"' + esc(maps) + '\">hartă</a>' + (lat && lon ? ' (GPS)' : ''),\n  '',\n  '🏢 ' + cladire + (detalii.length ? ': ' + esc(detalii.join(', ')) : ''),\n  '🚗 Parcare în apropiere: ' + yn(s('parken')),\n  '📅 Data dorită: ' + esc(termin),\n  '📷 Poze: ' + photoKeys.length,\n];\nconst msg = s('nachricht', 1000);\nif (msg) lines.push('', '💬 <i>' + esc(msg) + '</i>');\nlines.push('', '🌐 ' + esc(s('sprache', 5).toUpperCase() || '–') + ' · primit ' + esc(primit));\n\nreturn [{ json: {\n  ok: errors.length === 0,\n  errors,\n  text: lines.join('\\n').slice(0, 4000),\n  caption: '📷 ' + esc(name) + ' · ' + esc(adr).slice(0, 200),\n  photoKeys,\n  row: {\n    primit, nume: name, telefon: tel, adresa: adr, cladire, detalii: detalii.join(', '),\n    parcare: yn(s('parken')), data_dorita: termin, mesaj: msg, limba: s('sprache', 5), poze: photoKeys.length,\n    gps: lat && lon ? lat + ',' + lon : '', stare: 'nouă'\n  }\n} }];\n"
+        "jsCode": "// Verifică datele primite de la site și pregătește mesajul pentru Telegram\nconst wh = $('Webhook').first();\nconst body = wh.json.body || {};\nlet d;\ntry { d = typeof body.data === 'string' ? JSON.parse(body.data) : (body.data || body); } catch (e) { d = null; }\nconst errors = [];\nif (!d || typeof d !== 'object') { d = {}; errors.push('date lipsă sau stricate'); }\nconst s = (k, max = 300) => String(d[k] ?? '').trim().slice(0, max);\nconst name = s('name', 120), tel = s('telefon', 40), adr = s('adresse', 200), obj = s('objekt', 20);\nif (!name) errors.push('nume');\nif (tel.replace(/[^0-9]/g, '').length < 6) errors.push('telefon');\nif (!adr) errors.push('adresă');\nif (!['haus', 'wohnung'].includes(obj)) errors.push('tip clădire');\nif (s('einwilligung') !== 'ja') errors.push('acord DSGVO');\n\nconst esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst yn = (v) => v === 'ja' ? 'da' : v === 'nein' ? 'nu' : '–';\nconst n = (k) => Number(d[k] || 0);\nconst photoKeys = Object.keys(wh.binary || {}).filter((k) => /^foto_\\d+$/.test(k))\n  .sort((a, b) => Number(a.split('_')[1]) - Number(b.split('_')[1])).slice(0, 25);\n\nlet cladire, detalii = [];\nif (obj === 'haus') {\n  cladire = 'Casă';\n  if (s('etagen')) detalii.push('Etaje: ' + s('etagen'));\n  [['keller', 'Pivniță'], ['dachboden', 'Pod'], ['kellerabteil', 'Boxă'], ['garage', 'Garaj'], ['gartenhaus', 'Șopron'], ['sonstige', 'Altele']]\n    .forEach(([k, l]) => { if (n(k) > 0) detalii.push(l + ': ' + n(k)); });\n} else {\n  cladire = 'Apartament';\n  const et = s('wohnung_etage');\n  if (et) detalii.push('Etaj: ' + (et === '0' ? 'parter' : et));\n  detalii.push('Lift: ' + yn(s('aufzug')));\n}\nconst termin = s('termin') === 'flexibel' ? 'flexibil' : (s('termin') ? new Date(s('termin') + 'T12:00:00').toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '–');\nconst primit = new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' });\nconst lat = s('lat', 20), lon = s('lon', 20);\nconst telLink = tel.replace(/[^0-9+]/g, '');\nconst waNum = telLink.replace(/^\\+/, '').replace(/^00/, '').replace(/^0/, '49');\nconst maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(lat && lon ? lat + ',' + lon : adr);\n\nconst lines = [\n  '🏠 <b>Cerere nouă de ofertă</b>',\n  '',\n  '👤 <b>' + esc(name) + '</b>',\n  '📞 <a href=\"tel:' + esc(telLink) + '\">' + esc(tel) + '</a> · <a href=\"https://wa.me/' + esc(waNum) + '\">WhatsApp</a>',\n  '📍 ' + esc(adr) + ' · <a href=\"' + esc(maps) + '\">hartă</a>' + (lat && lon ? ' (GPS)' : ''),\n  '',\n  '🏢 ' + cladire + (detalii.length ? ': ' + esc(detalii.join(', ')) : ''),\n  '🚗 Parcare în apropiere: ' + yn(s('parken')),\n  '📅 Data dorită: ' + esc(termin),\n  '📷 Poze: ' + photoKeys.length,\n];\nconst msg = s('nachricht', 1000);\nif (msg) lines.push('', '💬 <i>' + esc(msg) + '</i>');\nlines.push('', '🌐 ' + esc(s('sprache', 5).toUpperCase() || '–') + ' · primit ' + esc(primit));\n\nreturn [{ json: {\n  ok: errors.length === 0,\n  errors,\n  text: lines.join('\\n').slice(0, 4000),\n  caption: '📷 ' + esc(name) + ' · ' + esc(adr).slice(0, 200),\n  photoKeys,\n  row: {\n    primit, nume: name, telefon: tel, adresa: adr, cladire, detalii: detalii.join(', '),\n    parcare: yn(s('parken')), data_dorita: termin, mesaj: msg, limba: s('sprache', 5), poze: photoKeys.length,\n    gps: lat && lon ? lat + ',' + lon : '', stare: 'nouă'\n  }\n} }];\n"
       },
       "id": "05eadc02-2b1f-5225-aeb7-289d84fb360f",
       "name": "Verifică datele",
@@ -74,7 +74,7 @@
           },
           "conditions": [
             {
-              "id": "ecba4d5e-3900-42f6-83cb-a1b3584a917f",
+              "id": "18d9b8c7-f101-469b-b742-0f8a7787ab18",
               "leftValue": "={{ $json.ok }}",
               "operator": {
                 "type": "boolean",
@@ -342,7 +342,7 @@
           },
           "conditions": [
             {
-              "id": "0b1be3f0-03a9-4622-b586-c2ea47b6b6ac",
+              "id": "aa7fee8a-47d1-4ff6-9f9f-0cfe6f0f3bf1",
               "leftValue": "={{ $json.n }}",
               "operator": {
                 "type": "number",
@@ -526,7 +526,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "068641b8-73d3-43e6-a879-886fb3e00786",
+                    "id": "28ac2af9-4179-4a6c-9846-62e3463400a8",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -550,7 +550,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "209fbdbe-c15e-47d5-b66e-f4c14db7d2e4",
+                    "id": "11c754f9-00ab-453e-906e-997b02187e64",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -574,7 +574,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "6815f297-bf20-4a8a-9ccc-aa401ad95884",
+                    "id": "fee260da-fc21-412e-a035-a023c844c742",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -598,7 +598,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "f27be99a-13b8-4764-9e56-312db35596d2",
+                    "id": "49252a23-5135-4906-89a8-fb38451aecb1",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -622,7 +622,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "a27e701e-44d9-4345-b3bc-5ae73f5bd926",
+                    "id": "d4186788-dc77-4e42-90f9-2d057d8863ff",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -646,7 +646,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "91dd7b82-7c17-4c7f-a8fa-e8108ba157a8",
+                    "id": "e6b2c60f-4b31-4013-9bcc-e34139c16ff9",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -670,7 +670,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "4cfe624e-3ceb-4a7a-acc7-07f87ca66542",
+                    "id": "7c054d5c-c489-4f71-8e10-a4ca7008d4e3",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -694,7 +694,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "6e78a87e-41b4-48fb-ae64-4f09115496cf",
+                    "id": "8782da1d-cb7c-43bb-9615-316ef3f6e302",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -718,7 +718,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "a2ed2873-934a-4192-99cd-278cd0c22af0",
+                    "id": "275a638e-441e-464b-9ca8-781475f13ca4",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",
@@ -742,7 +742,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "39b06d0b-5b26-4379-8be4-e0347cc19867",
+                    "id": "4a730875-c56f-4fda-b4e0-deb8a0ac3799",
                     "leftValue": "={{ $json.n }}",
                     "operator": {
                       "type": "number",

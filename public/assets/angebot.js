@@ -2,7 +2,7 @@
  * Versand: POST (multipart/form-data) an die eigene Server-Funktion window.ANGEBOT_ENDPOINT (/api/cerere).
  * Die Funktion hängt den geheimen Header an und leitet an n8n weiter; der Browser kennt n8n nicht.
  * Ohne Funktion (leer oder auf *.github.io) läuft das Formular im Testbetrieb und bietet WhatsApp an.
- * Fotos: höchstens 20, nur Bilder, im Browser verkleinert (JPEG, zuerst 1600 px; wird es zusammen zu groß, kleiner).
+ * Fotos: höchstens 25, nur Bilder, im Browser verkleinert (JPEG, zuerst 1600 px; wird es zusammen zu groß, kleiner).
  */
 (function () {
   'use strict';
@@ -10,7 +10,7 @@
   if (!form) return;
   var T = JSON.parse(document.getElementById('of-t').textContent);
   var WA = '4917641682227';
-  var MAX_PHOTOS = 20, MAX_MB = 150, T0 = Date.now();
+  var MAX_PHOTOS = 25, MAX_MB = 150, T0 = Date.now();
   var BUDGET = 3.9 * 1048576; // alle Fotos zusammen (Server-Grenze 4,5 MB)
   var S = { step: 0, type: '', floors: '', ex: [0, 0, 0, 0, 0, 0], apt: '', more: '', lift: '', park: '', date: '', flex: false, mo: 0, lat: '', lon: '', photos: [] };
   var $ = function (s, r) { return (r || document).querySelector(s); };

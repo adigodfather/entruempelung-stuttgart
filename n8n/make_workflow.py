@@ -44,7 +44,7 @@ const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const yn = (v) => v === 'ja' ? 'da' : v === 'nein' ? 'nu' : '–';
 const n = (k) => Number(d[k] || 0);
 const photoKeys = Object.keys(wh.binary || {}).filter((k) => /^foto_\d+$/.test(k))
-  .sort((a, b) => Number(a.split('_')[1]) - Number(b.split('_')[1])).slice(0, 20);
+  .sort((a, b) => Number(a.split('_')[1]) - Number(b.split('_')[1])).slice(0, 25);
 
 let cladire, detalii = [];
 if (obj === 'haus') {
