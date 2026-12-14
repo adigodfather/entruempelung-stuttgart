@@ -1,4 +1,4 @@
-/* Entrümpelung Stuttgart – Startseite: Sprache, Animation, Vorher/Nachher */
+/* Matthias Entrümpelung – Startseite: Sprache, Animation, Vorher/Nachher */
 (function () {
   'use strict';
 

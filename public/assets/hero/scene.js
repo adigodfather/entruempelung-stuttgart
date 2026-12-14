@@ -214,8 +214,8 @@
   P(vb, 'M210 -128 h56 l40 48 v50 h-96z', '#f3ebdd', { stroke: '#c9a24a', 'stroke-width': 4 });
   P(vb, 'M220 -118 h40 l28 36 h-68z', '#1b2b47');
   R(vb, 0, -60, 306, 8, '#c9a24a');
-  var vt = el('text', { x: 105, y: -106, 'text-anchor': 'middle', 'font-family': 'Playfair Display, Georgia, serif', 'font-weight': 700, 'font-size': 24, fill: '#0e1a2e' }, vb); vt.textContent = 'Entrümpelung';
-  var vt2 = el('text', { x: 105, y: -78, 'text-anchor': 'middle', 'font-family': 'Playfair Display, Georgia, serif', 'font-weight': 700, 'font-size': 24, fill: '#8a6a24' }, vb); vt2.textContent = 'Stuttgart';
+  var vt = el('text', { x: 105, y: -106, 'text-anchor': 'middle', 'font-family': 'Playfair Display, Georgia, serif', 'font-weight': 700, 'font-size': 24, fill: '#0e1a2e' }, vb); vt.textContent = 'Matthias';
+  var vt2 = el('text', { x: 105, y: -78, 'text-anchor': 'middle', 'font-family': 'Playfair Display, Georgia, serif', 'font-weight': 700, 'font-size': 24, fill: '#8a6a24' }, vb); vt2.textContent = 'Entrümpelung';
   var vanBoxes = el('g', {}, vb);
   var vdoor = R(vb, -4, -146, 12, 112, '#e2d6bd', { stroke: '#c9a24a', 'stroke-width': 2 });
   [40, 250].forEach(function (x) { C(vb, x, -26, 26, '#0a1222', { stroke: '#c9a24a', 'stroke-width': 5 }); C(vb, x, -26, 9, '#c9a24a'); });

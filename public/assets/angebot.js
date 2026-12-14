@@ -1,4 +1,4 @@
-/* Entrümpelung Stuttgart – Angebotsformular (5 Schritte)
+/* Matthias Entrümpelung – Angebotsformular (5 Schritte)
  * Versand: POST (multipart/form-data) an die eigene Server-Funktion window.ANGEBOT_ENDPOINT (/api/cerere).
  * Die Funktion hängt den geheimen Header an und leitet an n8n weiter; der Browser kennt n8n nicht.
  * Ohne Funktion (leer oder auf *.github.io) läuft das Formular im Testbetrieb und bietet WhatsApp an.

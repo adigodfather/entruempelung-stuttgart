@@ -28,7 +28,8 @@ MAP_CSS = (SRC / 'map.css').read_text(encoding='utf-8')
 PHONE = '+49 176 41682227'
 WA = 'https://wa.me/4917641682227'
 TEL = 'tel:+4917641682227'
-DOMAIN = 'entrümpelungstuttgart.com'
+DOMAIN = ''  # geplant: matthias-entruempelung.de (erst eintragen, wenn gekauft)
+BRAND = 'Matthias Entrümpelung'
 EMAIL = 'matthiasentrumpelung@outlook.com'
 COMPANY = 'Matthias Entrümpelung und Dienstleistungen'
 ADDR = 'Heuweg 8<br>71384 Weinstadt'
@@ -76,17 +77,17 @@ MAP_T = {
     'ro': ['Harta Germaniei cu districte: zona de lucru pe o rază de 150 km în jurul Stuttgartului', 'Districte din zona noastră', '150 km în jurul Stuttgartului'],
 }
 META = {
-    'de': {'title': 'Entrümpelung & Haushaltsauflösung Stuttgart | Entrümpelung Stuttgart',
+    'de': {'title': 'Entrümpelung & Haushaltsauflösung Stuttgart | Matthias Entrümpelung',
            'desc': 'Entrümpelung, Haushaltsauflösung, Keller- und Dachbodenräumung in Stuttgart und 150 km Umkreis. Schnelles Angebot per Formular oder WhatsApp.',
-           'otitle': 'Angebot anfordern | Entrümpelung Stuttgart', 'skip': 'Zum Inhalt springen', 'menu': 'Menü',
+           'otitle': 'Angebot anfordern | Matthias Entrümpelung', 'skip': 'Zum Inhalt springen', 'menu': 'Menü',
            'lang': 'Sprache', 'imp': 'Impressum', 'legalNote': '', 'waShort': 'WhatsApp', 'callLabel': 'Anrufen'},
-    'en': {'title': 'House clearance Stuttgart | Entrümpelung Stuttgart',
+    'en': {'title': 'House clearance Stuttgart | Matthias Entrümpelung',
            'desc': 'House clearance, household removal, basement and attic clearing in Stuttgart and within 150 km. Quick quote via form or WhatsApp.',
-           'otitle': 'Request a quote | Entrümpelung Stuttgart', 'skip': 'Skip to content', 'menu': 'Menu',
+           'otitle': 'Request a quote | Matthias Entrümpelung', 'skip': 'Skip to content', 'menu': 'Menu',
            'lang': 'Language', 'imp': 'Legal notice (Impressum)', 'legalNote': ' (DE)', 'waShort': 'WhatsApp', 'callLabel': 'Call'},
-    'ro': {'title': 'Debarasări Stuttgart | Entrümpelung Stuttgart',
+    'ro': {'title': 'Debarasări Stuttgart | Matthias Entrümpelung',
            'desc': 'Debarasări, desființări de gospodării, golire de pivnițe și poduri în Stuttgart și pe o rază de 150 km. Ofertă rapidă prin formular sau WhatsApp.',
-           'otitle': 'Solicită ofertă | Entrümpelung Stuttgart', 'skip': 'Sari la conținut', 'menu': 'Meniu',
+           'otitle': 'Solicită ofertă | Matthias Entrümpelung', 'skip': 'Sari la conținut', 'menu': 'Meniu',
            'lang': 'Limba', 'imp': 'Date firmă (Impressum)', 'legalNote': ' (DE)', 'waShort': 'WhatsApp', 'callLabel': 'Sună'},
 }
 # Zusätzliche Texte für das Formular (Ergänzung zu texts.json)
@@ -157,7 +158,7 @@ def header(page, lang, targets, nav=True):
                f'<a href="{home}#leistungen">{e(t["navServices"])}</a><a href="{home}#gebiet">{e(t["navArea"])}</a></nav>') if nav else '<span class="spacer"></span>'
     return f'''<a class="skip" href="#inhalt">{e(m['skip'])}</a>
 <header class="hdr"><div class="wrap">
-<a class="logo" href="{home}" aria-label="Entrümpelung Stuttgart"><span>Entrümpelung</span><span>Stuttgart</span></a>
+<a class="logo" href="{home}" aria-label="{BRAND}"><span>Matthias</span><span>Entrümpelung</span></a>
 {navhtml}
 <span class="spacer-m"></span>
 {lang_switch(page, lang, targets)}
@@ -174,7 +175,7 @@ def footer(page, lang, offer_bar=True):
     bar = (f'<div class="mbar"><a class="btn btn-gold" href="{rel(page, PATHS[lang]["offer"])}">{e(t["offer"])}</a>'
            f'<a class="btn btn-wa" href="{WA}" target="_blank" rel="noopener">{WA_ICON.format(s=22)}<span>WhatsApp<b>{PHONE}</b></span></a></div>') if offer_bar else ''
     return f'''<footer class="ftr"><div class="wrap">
-<div><a class="logo" href="{home}"><span>Entrümpelung</span><span>Stuttgart</span></a><p class="co">{COMPANY}<br>{DOMAIN}</p></div>
+<div><a class="logo" href="{home}"><span>Matthias</span><span>Entrümpelung</span></a><p class="co">{COMPANY}{"<br>" + DOMAIN if DOMAIN else ""}</p></div>
 <div><p>WhatsApp / Tel.: <a href="{WA}" target="_blank" rel="noopener">{PHONE}</a></p><p>E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p><p>{ADDR1}</p><p>{e(t["open247"])}</p></div>
 <div class="links"><a href="{rel(page, LEGAL['imp'])}" hreflang="de">{e(m['imp'])}</a><a href="{rel(page, LEGAL['ds'])}" hreflang="de">{e(t['privacy'])}{m['legalNote']}</a><button type="button" class="ck-open">{e(c['settings'])}</button></div>
 </div></footer>
@@ -426,10 +427,10 @@ def legal_page(kind):
 </body>
 </html>
 '''
-    return page, head(page, 'de', title + ' | Entrümpelung Stuttgart', title) + body
+    return page, head(page, 'de', title + ' | Matthias Entrümpelung', title) + body
 
 
-FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a1222"/><path d="M12 30 L32 13 L52 30" fill="none" stroke="#c9a24a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="32" y="55" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="28" fill="#f3ebdd">E</text></svg>'
+FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a1222"/><path d="M12 30 L32 13 L52 30" fill="none" stroke="#c9a24a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="32" y="55" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="28" fill="#f3ebdd">M</text></svg>'
 
 
 COOKIE = {
