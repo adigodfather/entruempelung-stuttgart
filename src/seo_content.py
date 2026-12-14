@@ -2,7 +2,7 @@
 
 Regeln: nur Angaben, die die Firma bestätigt hat (24/7 erreichbar, Sitz Weinstadt, 150 km um Stuttgart,
 Übergabe besenrein / gereinigt / gestrichen, alle Geräte dabei, Angebot unverbindlich, Fotos per WhatsApp oder Formular).
-Preis: ab 15 € pro m², größere Flächen günstiger (von Andrei bestätigt, 14.12.2026). Keine Bewertungen, keine Versprechen, die nicht abgesprochen sind.
+Preis: nur „ab 15 € pro m²“, Endpreis hängt vom jeweiligen Objekt ab (keine Faktoren wie Etage/Aufzug/Fläche nennen, Wunsch 14.12.2026). Keine Bewertungen, keine Versprechen, die nicht abgesprochen sind.
 """
 
 # ---------------------------------------------------------------- Leistungen
@@ -22,7 +22,7 @@ SERVICES = [
         ],
         'faq': [
             ('Wie lange dauert eine Haushaltsauflösung?', 'Das hängt von der Größe und der Menge ab. Eine Wohnung ist oft an einem Tag geräumt, ein ganzes Haus mit Keller und Dachboden kann mehrere Tage dauern. Den Zeitplan nennen wir Ihnen mit dem Angebot.'),
-            ('Was kostet eine Haushaltsauflösung in Stuttgart?', 'Wir starten bei 15 € pro Quadratmeter, größere Flächen werden günstiger. Im Einzelnen richtet sich der Preis nach Menge, Etage, Aufzug, Zugang und Parkmöglichkeit sowie nach dem gewünschten Zustand bei der Übergabe. Schicken Sie uns Fotos, dann bekommen Sie ein unverbindliches Angebot.'),
+            ('Was kostet eine Haushaltsauflösung in Stuttgart?', 'Wir starten bei 15 € pro Quadratmeter. Der endgültige Preis hängt vom jeweiligen Objekt ab. Schicken Sie uns Fotos, dann bekommen Sie ein unverbindliches Angebot.'),
         ],
         'photo': 'wohnzimmer',
     },
@@ -257,7 +257,7 @@ CITIES = [
 # ---------------------------------------------------------------- Häufige Fragen (Startseite)
 FAQ = {
     'de': [
-        ('Was kostet eine Entrümpelung in Stuttgart?', 'Unsere Preise beginnen bei 15 € pro Quadratmeter. Bei größeren Flächen wird es pro Quadratmeter günstiger. Der genaue Preis hängt außerdem von der Menge, der Etage, dem Aufzug, dem Zugang und der Parkmöglichkeit ab, und davon, wie wir die Räume übergeben sollen. Schicken Sie uns Fotos per WhatsApp oder über das Formular, dann bekommen Sie ein unverbindliches Angebot. Bei größeren Objekten nennen wir den Preis nach einer Besichtigung vor Ort.'),
+        ('Was kostet eine Entrümpelung in Stuttgart?', 'Unsere Preise beginnen bei 15 € pro Quadratmeter. Der endgültige Preis hängt vom jeweiligen Objekt ab. Schicken Sie uns Fotos per WhatsApp oder über das Formular, dann bekommen Sie ein unverbindliches Angebot. Bei größeren Objekten nennen wir den Preis nach einer Besichtigung vor Ort.'),
         ('Wie schnell können Sie kommen?', 'Wir sind rund um die Uhr erreichbar, auch am Wochenende, und melden uns schnellstmöglich. Den Termin vereinbaren wir mit Ihnen, im Formular können Sie direkt einen Wunschtermin wählen.'),
         ('Brauchen Sie Fotos für ein Angebot?', 'Fotos helfen uns, schneller einen genauen Preis zu nennen. Wenn Sie keine haben, ist das kein Problem: Senden Sie die Anfrage ab, wir melden uns per Telefon oder WhatsApp.'),
         ('In welchem Zustand übergeben Sie die Räume?', 'So, wie Sie es brauchen: besenrein, gereinigt, frisch gestrichen, mit gemähtem Rasen oder komplett übergabefertig für Vermieter oder Käufer.'),
@@ -266,7 +266,7 @@ FAQ = {
         ('In welchen Orten sind Sie im Einsatz?', 'Unser Sitz ist in Weinstadt im Remstal. Wir arbeiten in Stuttgart und im Umkreis von 150 km, zum Beispiel in Esslingen, Ludwigsburg, Waiblingen, Böblingen, Reutlingen, Heilbronn und Pforzheim.'),
     ],
     'en': [
-        ('How much does a house clearance in Stuttgart cost?', 'Our prices start at €15 per square metre, and larger areas get a lower rate per square metre. The exact price also depends on the amount, the floor, the lift, access and parking, and on how you want the rooms handed over. Send us photos on WhatsApp or through the form and you get a non-binding quote. For larger properties we give the price after a visit on site.'),
+        ('How much does a house clearance in Stuttgart cost?', 'Our prices start at €15 per square metre. The final price depends on the individual property. Send us photos on WhatsApp or through the form and you get a non-binding quote. For larger properties we give the price after a visit on site.'),
         ('How quickly can you come?', 'We can be reached around the clock, weekends included, and get back to you as soon as possible. We agree the date with you, and you can pick a preferred date right in the form.'),
         ('Do you need photos for a quote?', 'Photos help us give an exact price faster. If you have none, no problem: send the request and we will call or message you.'),
         ('In what condition do you hand over the rooms?', 'However you need it: swept clean, cleaned, freshly painted, lawn mowed or fully ready for the landlord or buyer.'),
@@ -275,7 +275,7 @@ FAQ = {
         ('Where do you work?', 'We are based in Weinstadt in the Rems valley and work in Stuttgart and within 150 km, for example in Esslingen, Ludwigsburg, Waiblingen, Böblingen, Reutlingen, Heilbronn and Pforzheim.'),
     ],
     'ro': [
-        ('Cât costă o debarasare în Stuttgart?', 'Prețurile noastre pornesc de la 15 € pe metru pătrat, iar la suprafețe mai mari prețul pe metru pătrat scade. Prețul exact depinde și de cantitate, etaj, lift, acces și parcare, și de starea în care vreți să predăm spațiul. Trimiteți-ne poze pe WhatsApp sau prin formular și primiți o ofertă fără obligații. La imobile mari stabilim prețul după o vizită la fața locului.'),
+        ('Cât costă o debarasare în Stuttgart?', 'Prețurile noastre pornesc de la 15 € pe metru pătrat. Prețul final depinde de fiecare clădire în parte. Trimiteți-ne poze pe WhatsApp sau prin formular și primiți o ofertă fără obligații. La imobile mari stabilim prețul după o vizită la fața locului.'),
         ('Cât de repede puteți veni?', 'Suntem disponibili non-stop, inclusiv în weekend, și vă răspundem cât mai repede. Data o stabilim împreună, iar în formular puteți alege direct data dorită.'),
         ('Aveți nevoie de poze pentru ofertă?', 'Pozele ne ajută să dăm mai repede un preț exact. Dacă nu aveți, nu e nicio problemă: trimiteți cererea și vă sunăm sau vă scriem.'),
         ('În ce stare predați spațiul?', 'Cum aveți nevoie: măturat, curățat, proaspăt zugrăvit, cu iarba tunsă sau complet gata de predare la proprietar sau cumpărător.'),
