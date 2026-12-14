@@ -28,7 +28,8 @@ MAP_CSS = (SRC / 'map.css').read_text(encoding='utf-8')
 PHONE = '+49 176 41682227'
 WA = 'https://wa.me/4917641682227'
 TEL = 'tel:+4917641682227'
-DOMAIN = ''  # geplant: matthias-entruempelung.de (erst eintragen, wenn gekauft)
+DOMAIN = 'matthias-entruempelung.de'
+SITE_URL = 'https://www.matthias-entruempelung.de'  # Hauptadresse (ohne www leitet Vercel hierher um)
 BRAND = 'Matthias Entrümpelung'
 EMAIL = 'matthiasentrumpelung@outlook.com'
 COMPANY = 'Matthias Entrümpelung und Dienstleistungen'
@@ -129,6 +130,9 @@ def head(page, lang, title, desc, extra_css=''):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="{SITE_URL}/{page}">
+<meta property="og:url" content="{SITE_URL}/{page}">
+<meta property="og:site_name" content="{BRAND}">
 <meta name="theme-color" content="{'#ffffff' if THEME['name'] == 'light' else '#07090f'}">
 <link rel="icon" href="{p}assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{p}assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -403,7 +407,7 @@ def legal_page(kind):
 <h2>1. Verantwortlicher</h2>
 <p>{COMPANY}, Inhaber Andrei Matei, {ADDR1}<br>Telefon / WhatsApp: {PHONE}, E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
 <h2>2. Hosting und Server-Logdateien</h2>
-<p>Diese Website wird bei GitHub Pages (GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA) betrieben. Beim Aufruf werden technisch notwendige Daten (IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser) vom Anbieter verarbeitet, um die Website auszuliefern und abzusichern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren Betrieb).</p>
+<p>Diese Website wird bei Vercel (Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA) betrieben. Beim Aufruf werden technisch notwendige Daten (IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser) vom Anbieter verarbeitet, um die Website auszuliefern und abzusichern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren Betrieb).</p>
 <h2>3. Cookies und Google Analytics</h2>
 <p>Technisch notwendige Cookies setzen wir nicht. Ihre Auswahl im Cookie-Hinweis speichern wir nur lokal in Ihrem Browser (Local Storage).</p>
 <p>Nur wenn Sie im Cookie-Hinweis auf „Akzeptieren“ klicken, nutzen wir Google Analytics 4, einen Webanalysedienst der Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Google Analytics setzt Cookies und verarbeitet Nutzungsdaten (z. B. aufgerufene Seiten, Verweildauer, Gerät, Browser, ungefährer Standort auf Basis der gekürzten IP-Adresse), damit wir die Nutzung unserer Website auswerten und verbessern können. Eine Übermittlung an Google LLC in den USA ist möglich; Google ist nach dem EU-US Data Privacy Framework zertifiziert.</p>
@@ -411,7 +415,7 @@ def legal_page(kind):
 <p>Schriftarten werden von unserem eigenen Server geladen; es werden keine Daten an Google Fonts übertragen.</p>
 <h2>4. Angebotsformular</h2>
 <p>Wenn Sie das Formular nutzen, verarbeiten wir Ihre Angaben zum Objekt, Ihren Namen, Ihre Telefonnummer, Adresse bzw. Ort, auf Wunsch Ihren Standort (GPS), Ihren Wunschtermin und die Fotos, die Sie hochladen. Zweck ist die Erstellung eines Angebots und die Kontaktaufnahme mit Ihnen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) sowie Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO für Fotos und Standort. Die Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen.</p>
-<p>Die Anfrage (Formulardaten, Nachricht und Fotos) wird verschlüsselt über eine Server-Funktion unseres Hosters {PH('Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA, sobald die Seite dort läuft')} an unser Automatisierungssystem n8n {PH('Betreiber/Standort des n8n-Servers')} weitergeleitet. Dort wird sie in einer Tabelle gespeichert und als Nachricht mit den Fotos an den Telegram-Messenger des Inhabers (Telegram Messenger Inc.) gesendet, damit wir uns schnell bei Ihnen melden können. {PH('Angaben zu Auftragsverarbeitungsverträgen und zur Übermittlung in Drittländer (z. B. EU-US Data Privacy Framework bzw. Standardvertragsklauseln)')}</p>
+<p>Die Anfrage (Formulardaten, Nachricht und Fotos) wird verschlüsselt über eine Server-Funktion unseres Hosters Vercel (siehe Abschnitt 2) an unser Automatisierungssystem n8n {PH('Betreiber/Standort des n8n-Servers')} weitergeleitet. Dort wird sie in einer Tabelle gespeichert und als Nachricht mit den Fotos an den Telegram-Messenger des Inhabers (Telegram Messenger Inc.) gesendet, damit wir uns schnell bei Ihnen melden können. {PH('Angaben zu Auftragsverarbeitungsverträgen und zur Übermittlung in Drittländer (z. B. EU-US Data Privacy Framework bzw. Standardvertragsklauseln)')}</p>
 <p>Kommt kein Auftrag zustande, löschen wir Ihre Anfrage samt Fotos spätestens 6 Monate nach Eingang. Kommt ein Auftrag zustande, gelten die gesetzlichen Aufbewahrungsfristen (z. B. 6 bzw. 10 Jahre für Geschäftsunterlagen).</p>
 <h2>5. Kontakt per WhatsApp oder Telefon</h2>
 <p>Wenn Sie uns über WhatsApp schreiben, verarbeitet die WhatsApp Ireland Ltd. (Meta) Ihre Daten nach deren eigenen Datenschutzbestimmungen; dabei kann eine Übermittlung in die USA erfolgen. Wir nutzen Ihre Nachrichten nur zur Bearbeitung Ihrer Anfrage. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Alternativ erreichen Sie uns telefonisch.</p>
