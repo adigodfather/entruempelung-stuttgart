@@ -19,6 +19,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # Die echte Website ist www.matthias-entruempelung.de (Vercel). Diese Kopie auf github.io
+      # soll nicht bei Google erscheinen (doppelter Inhalt): noindex setzen, robots/sitemap entfernen.
+      - name: Kopie auf github.io für Suchmaschinen sperren
+        run: |
+          find public -name index.html -exec sed -i 's|<meta name="robots" content="[^"]*">|<meta name="robots" content="noindex, nofollow">|' {} +
+          rm -f public/sitemap.xml
+          printf 'User-agent: *\nDisallow: /\n' > public/robots.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

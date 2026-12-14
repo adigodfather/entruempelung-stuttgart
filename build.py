@@ -44,6 +44,14 @@ PATHS = {
     'ro': {'home': 'ro/', 'offer': 'ro/oferta/'},
 }
 LEGAL = {'imp': 'impressum/', 'ds': 'datenschutz/'}
+OG_LOCALE = {'de': 'de_DE', 'en': 'en_GB', 'ro': 'ro_RO'}
+OG_ALT = {'de': 'Matthias Entrümpelung Stuttgart: Garage vorher und nachher',
+          'en': 'Matthias Entrümpelung Stuttgart: garage before and after',
+          'ro': 'Matthias Entrümpelung Stuttgart: garaj înainte și după'}
+# Google Search Console: nur nötig, wenn NICHT per DNS bestätigt wird. Z. B. GSC_VERIFY=abc123 python3 build.py
+_gsc = os.environ.get('GSC_VERIFY', '').strip()
+GSC_META = f'<meta name="google-site-verification" content="{html.escape(_gsc)}">\n' if _gsc else ''
+STUTTGART = (48.7758, 9.1829)  # Mittelpunkt des Einsatzgebiets (Stuttgart, Stadtmitte)
 
 e = html.escape
 THEME = {'name': os.environ.get('SITE_THEME', 'light')}  # 'light' (Standard) oder 'dark'
@@ -67,6 +75,11 @@ PAIRS = [  # Datei, DE, EN, RO
     ('abstellraum', 'Abstellraum', 'Storage room', 'Cămară'),
 ]
 
+ALT_IMG = {
+    'de': ('{} vor der Entrümpelung in der Region Stuttgart', '{} nach der Entrümpelung, leer und besenrein'),
+    'en': ('{} before the clearance in the Stuttgart area', '{} after the clearance, empty and swept clean'),
+    'ro': ('{} înainte de debarasare, zona Stuttgart', '{} după debarasare, gol și curat'),
+}
 HOUSE_T = {  # Phasen, Pause, Neu starten, Beschreibung der Animation
     'de': ['Vorher', 'Räumung', 'Reinigung', 'Nachher', 'Unser Team räumt ein volles Haus Etage für Etage aus, lädt alles in den Transporter, reinigt die Räume und übergibt das Haus leer und sauber.', 'Pause', 'Neu starten'],
     'en': ['Before', 'Clearing', 'Cleaning', 'After', 'Our team clears a full house floor by floor, loads everything into the van, cleans the rooms and hands the house over empty and clean.', 'Pause', 'Restart'],
@@ -80,15 +93,18 @@ MAP_T = {
 META = {
     'de': {'title': 'Entrümpelung & Haushaltsauflösung Stuttgart | Matthias Entrümpelung',
            'desc': 'Entrümpelung, Haushaltsauflösung, Keller- und Dachbodenräumung in Stuttgart und 150 km Umkreis. Schnelles Angebot per Formular oder WhatsApp.',
-           'otitle': 'Angebot anfordern | Matthias Entrümpelung', 'skip': 'Zum Inhalt springen', 'menu': 'Menü',
+           'otitle': 'Angebot für Entrümpelung in Stuttgart anfordern | Matthias Entrümpelung',
+           'odesc': 'Kostenloses Angebot für Ihre Entrümpelung oder Haushaltsauflösung in Stuttgart und 150 km Umkreis: Objekt angeben, Wunschtermin wählen, Fotos senden.', 'skip': 'Zum Inhalt springen', 'menu': 'Menü',
            'lang': 'Sprache', 'imp': 'Impressum', 'legalNote': '', 'waShort': 'WhatsApp', 'callLabel': 'Anrufen'},
-    'en': {'title': 'House clearance Stuttgart | Matthias Entrümpelung',
+    'en': {'title': 'House clearance & household removal Stuttgart | Matthias Entrümpelung',
            'desc': 'House clearance, household removal, basement and attic clearing in Stuttgart and within 150 km. Quick quote via form or WhatsApp.',
-           'otitle': 'Request a quote | Matthias Entrümpelung', 'skip': 'Skip to content', 'menu': 'Menu',
+           'otitle': 'Request a house clearance quote in Stuttgart | Matthias Entrümpelung',
+           'odesc': 'Free quote for your house clearance in Stuttgart and within 150 km: describe the property, pick a date, send photos.', 'skip': 'Skip to content', 'menu': 'Menu',
            'lang': 'Language', 'imp': 'Legal notice (Impressum)', 'legalNote': ' (DE)', 'waShort': 'WhatsApp', 'callLabel': 'Call'},
-    'ro': {'title': 'Debarasări Stuttgart | Matthias Entrümpelung',
+    'ro': {'title': 'Debarasări și desființări de gospodării Stuttgart | Matthias Entrümpelung',
            'desc': 'Debarasări, desființări de gospodării, golire de pivnițe și poduri în Stuttgart și pe o rază de 150 km. Ofertă rapidă prin formular sau WhatsApp.',
-           'otitle': 'Solicită ofertă | Matthias Entrümpelung', 'skip': 'Sari la conținut', 'menu': 'Meniu',
+           'otitle': 'Ofertă pentru debarasare în Stuttgart | Matthias Entrümpelung',
+           'odesc': 'Ofertă gratuită pentru debarasare sau desființare de gospodărie în Stuttgart și pe o rază de 150 km: descrieți imobilul, alegeți data, trimiteți poze.', 'skip': 'Sari la conținut', 'menu': 'Meniu',
            'lang': 'Limba', 'imp': 'Date firmă (Impressum)', 'legalNote': ' (DE)', 'waShort': 'WhatsApp', 'callLabel': 'Sună'},
 }
 # Zusätzliche Texte für das Formular (Ergänzung zu texts.json)
@@ -120,7 +136,13 @@ def rel(page, target):
     return ('../' * depth) + target if (('../' * depth) + target) else './'
 
 
-def head(page, lang, title, desc, extra_css=''):
+def alternates(key):
+    """hreflang-Links für eine Seite, die es in allen Sprachen gibt (key = 'home' oder 'offer')."""
+    out = ''.join(f'<link rel="alternate" hreflang="{c}" href="{SITE_URL}/{PATHS[c][key]}">\n' for c in LANGS)
+    return out + f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}/{PATHS["de"][key]}">\n'
+
+
+def head(page, lang, title, desc, extra_css='', alt_key=None, robots='index, follow, max-image-preview:large', ld=''):
     p = rel(page, '')
     return f'''<!doctype html>
 <html lang="{lang}"{' class="light"' if THEME['name'] == 'light' else ''}>
@@ -129,18 +151,27 @@ def head(page, lang, title, desc, extra_css=''):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="{robots}">
 <link rel="canonical" href="{SITE_URL}/{page}">
+{alternates(alt_key) if alt_key else ''}<meta property="og:type" content="website">
 <meta property="og:url" content="{SITE_URL}/{page}">
 <meta property="og:site_name" content="{BRAND}">
-<meta name="theme-color" content="{'#ffffff' if THEME['name'] == 'light' else '#07090f'}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:locale" content="{OG_LOCALE[lang]}">
+{''.join(f'<meta property="og:locale:alternate" content="{OG_LOCALE[c]}">' + chr(10) for c in LANGS if c != lang) if alt_key else ''}<meta property="og:image" content="{SITE_URL}/assets/img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(OG_ALT[lang])}">
+<meta name="twitter:card" content="summary_large_image">
+{GSC_META}<meta name="theme-color" content="{'#ffffff' if THEME['name'] == 'light' else '#07090f'}">
 <link rel="icon" href="{p}assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{p}assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{p}assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{p}assets/site.css">
 {('<link rel="stylesheet" href="' + p + 'assets/site-light.css">') if THEME['name'] == 'light' else ''}
 {('<style>' + extra_css + '</style>') if extra_css else ''}
-</head>
+{ld}</head>
 <body>
 '''
 
@@ -194,6 +225,45 @@ def footer(page, lang, offer_bar=True):
 '''
 
 
+def jsonld(lang):
+    """Strukturierte Daten (schema.org) für die Startseiten. Nur echte Angaben, nichts erfunden."""
+    t = SITE[lang]
+    home = f'{SITE_URL}/{PATHS[lang]["home"]}'
+    biz = {
+        '@type': 'LocalBusiness',
+        '@id': f'{SITE_URL}/#business',
+        'name': BRAND,
+        'legalName': COMPANY,
+        'url': f'{SITE_URL}/',
+        'logo': f'{SITE_URL}/assets/img/me-light.png',
+        'image': [f'{SITE_URL}/assets/img/og-image.jpg'] + [f'{SITE_URL}/assets/img/{f[0]}-nachher.jpg' for f in PAIRS[:3]],
+        'description': META[lang]['desc'],
+        'telephone': PHONE.replace(' ', ''),
+        'email': EMAIL,
+        'founder': {'@type': 'Person', 'name': 'Andrei Matei'},
+        'address': {'@type': 'PostalAddress', 'streetAddress': 'Heuweg 8', 'postalCode': '71384',
+                    'addressLocality': 'Weinstadt', 'addressRegion': 'Baden-Württemberg', 'addressCountry': 'DE'},
+        'areaServed': [{'@type': 'GeoCircle', 'geoMidpoint': {'@type': 'GeoCoordinates', 'latitude': STUTTGART[0], 'longitude': STUTTGART[1]},
+                        'geoRadius': 150000}] + [{'@type': 'City', 'name': n} for n in SITE['de']['cities']],
+        'openingHoursSpecification': [{'@type': 'OpeningHoursSpecification',
+                                       'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+                                       'opens': '00:00', 'closes': '23:59'}],
+        'contactPoint': [{'@type': 'ContactPoint', 'telephone': PHONE.replace(' ', ''), 'contactType': 'customer service',
+                          'availableLanguage': ['German', 'English', 'Romanian'], 'areaServed': 'DE'}],
+        'knowsLanguage': ['de', 'en', 'ro'],
+        'hasOfferCatalog': {'@type': 'OfferCatalog', 'name': t['servicesTitle'], 'itemListElement': [
+            {'@type': 'Offer', 'itemOffered': {'@type': 'Service', 'name': k[0], 'description': k[1],
+                                               'areaServed': {'@type': 'City', 'name': 'Stuttgart'}}} for k in t['packages']]},
+    }
+    site = {'@type': 'WebSite', '@id': f'{SITE_URL}/#website', 'url': f'{SITE_URL}/', 'name': BRAND,
+            'inLanguage': ['de', 'en', 'ro'], 'publisher': {'@id': f'{SITE_URL}/#business'}}
+    page = {'@type': 'WebPage', '@id': home + '#webpage', 'url': home, 'name': META[lang]['title'], 'inLanguage': lang,
+            'isPartOf': {'@id': f'{SITE_URL}/#website'}, 'about': {'@id': f'{SITE_URL}/#business'},
+            'primaryImageOfPage': f'{SITE_URL}/assets/img/og-image.jpg'}
+    data = json.dumps({'@context': 'https://schema.org', '@graph': [biz, site, page]}, ensure_ascii=False, indent=1)
+    return '<script type="application/ld+json">\n' + data.replace('</', '<\\/') + '\n</script>\n'
+
+
 def home_page(lang):
     page = PATHS[lang]['home']
     t, m, li = SITE[lang], META[lang], {'de': 1, 'en': 2, 'ro': 3}[lang]
@@ -202,7 +272,7 @@ def home_page(lang):
     targets = {c: PATHS[c]['home'] for c in LANGS}
     offer = rel(page, PATHS[lang]['offer'])
     cards = ''.join(f'''<button type="button" class="wk" data-before="{p}assets/img/{f[0]}-vorher.jpg" data-after="{p}assets/img/{f[0]}-nachher.jpg" data-label="{e(f[li])}" aria-label="{e(f[li])}: {e(t['before'])} / {e(t['after'])}">
-<span class="pics"><img src="{p}assets/img/{f[0]}-vorher-klein.jpg" alt="" width="300" height="400" loading="lazy"><img src="{p}assets/img/{f[0]}-nachher-klein.jpg" alt="" width="300" height="400" loading="lazy"><span class="tag tag-b">{e(t['before'])}</span><span class="tag tag-a">{e(t['after'])}</span></span>
+<span class="pics"><img src="{p}assets/img/{f[0]}-vorher-klein.jpg" alt="{e(ALT_IMG[lang][0].format(f[li]))}" width="300" height="400" loading="lazy" decoding="async"><img src="{p}assets/img/{f[0]}-nachher-klein.jpg" alt="{e(ALT_IMG[lang][1].format(f[li]))}" width="300" height="400" loading="lazy" decoding="async"><span class="tag tag-b">{e(t['before'])}</span><span class="tag tag-a">{e(t['after'])}</span></span>
 <span class="cap"><span>{e(f[li])}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9a24a" stroke-width="2.2" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></button>''' for f in PAIRS)
     services = ''.join(f'''<li class="pkg"><div class="pkg-ico"><svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">{ICONS[i]}</svg><span class="pkg-n">{i + 1:02d}</span></div>
 <div class="pkg-body"><h3>{e(k[0])}</h3><p>{e(k[1])}</p><ul>''' + ''.join(f'<li>{e(x)}</li>' for x in k[2]) + '</ul></div></li>' for i, k in enumerate(t['packages']))
@@ -272,7 +342,7 @@ def home_page(lang):
 </body>
 </html>
 '''
-    return page, head(page, lang, m['title'], m['desc'], MAP_CSS) + body
+    return page, head(page, lang, m['title'], m['desc'], MAP_CSS, alt_key='home', ld=jsonld(lang)) + body
 
 
 def offer_page(lang):
@@ -371,7 +441,7 @@ def offer_page(lang):
 </body>
 </html>
 '''
-    return page, head(page, lang, m['otitle'], m['desc']) + body
+    return page, head(page, lang, m['otitle'], m['odesc'], alt_key='offer') + body
 
 
 PH = lambda s: f'<span class="ph">[{e(s)}]</span>'
@@ -382,6 +452,8 @@ def legal_page(kind):
     targets = {c: PATHS[c]['home'] for c in LANGS}
     if kind == 'imp':
         title = 'Impressum'
+        desc = f'Impressum von {COMPANY}, Inhaber Andrei Matei, {ADDR1}. Entrümpelung in Stuttgart und 150 km Umkreis.'
+        robots = 'index, follow'
         content = f'''<h1>Impressum</h1>
 <p class="note">Noch zu ergänzen: die Steuernummer (beantragt).</p>
 <h2>Angaben gemäß § 5 DDG</h2>
@@ -402,6 +474,8 @@ def legal_page(kind):
 <p>Fotos: eigene Aufnahmen von {COMPANY}.</p>'''
     else:
         title = 'Datenschutzerklärung'
+        desc = f'Datenschutzerklärung von {COMPANY}: Hosting, Cookies, Google Analytics, Angebotsformular, WhatsApp.'
+        robots = 'noindex, follow'
         content = f'''<h1>Datenschutzerklärung</h1>
 <p class="note">Entwurf: Die markierten Felder müssen ausgefüllt und der Text vor der Veröffentlichung geprüft werden, besonders sobald Formular-Versand (Server/Automatisierung) und Hosting feststehen.</p>
 <h2>1. Verantwortlicher</h2>
@@ -431,7 +505,7 @@ def legal_page(kind):
 </body>
 </html>
 '''
-    return page, head(page, 'de', title + ' | Matthias Entrümpelung', title) + body
+    return page, head(page, 'de', title + ' | Matthias Entrümpelung', desc, robots=robots) + body
 
 
 FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a1222"/><path d="M12 30 L32 13 L52 30" fill="none" stroke="#c9a24a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="32" y="55" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="28" fill="#f3ebdd">M</text></svg>'
@@ -480,7 +554,24 @@ def main():
                    '// Google-Analytics-4-Messungs-ID, z. B. "G-XXXXXXXXXX". Leer = kein Analytics und kein Cookie-Hinweis.\n'
                    f'window.GA_ID = {json.dumps(ga)};\n', encoding='utf-8')
     (OUT / '.nojekyll').write_text('', encoding='utf-8')
+    write_sitemap()
     print('Erzeugt:', ', '.join('/' + p for p, _ in pages))
+
+
+def write_sitemap():
+    import datetime
+    today = datetime.date.today().isoformat()
+    urls = []
+    for key, prio in (('home', '1.0'), ('offer', '0.8')):
+        alts = ''.join(f'\n    <xhtml:link rel="alternate" hreflang="{c}" href="{SITE_URL}/{PATHS[c][key]}"/>' for c in LANGS)
+        alts += f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}/{PATHS["de"][key]}"/>'
+        for c in LANGS:
+            urls.append(f'  <url>\n    <loc>{SITE_URL}/{PATHS[c][key]}</loc>\n    <lastmod>{today}</lastmod>\n    <priority>{prio}</priority>{alts}\n  </url>')
+    urls.append(f'  <url>\n    <loc>{SITE_URL}/{LEGAL["imp"]}</loc>\n    <lastmod>{today}</lastmod>\n    <priority>0.2</priority>\n  </url>')
+    (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        + '\n'.join(urls) + '\n</urlset>\n', encoding='utf-8')
+    (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITE_URL}/sitemap.xml\n', encoding='utf-8')
 
 
 if __name__ == '__main__':
