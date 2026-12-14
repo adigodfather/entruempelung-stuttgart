@@ -522,7 +522,7 @@ def lp_page(kind, item):
         (f'<a href="{p}{u}">{e(nm)}</a>' if i < len(crumbs) - 1 else f'<b aria-current="page">{e(nm)}</b>')
         for i, (nm, u) in enumerate(crumbs))
     hero = (f'<section class="lp-hero"><div class="wrap">\n'
-            f'<div><nav class="crumbs" aria-label="Brotkrümel">{crumb_html}</nav>\n<h1>{e(h1)}</h1>\n<p class="lead">{e(intro)}</p>\n<p class="lp-price">Preise ab <b>15 € pro m²</b>, größere Flächen günstiger</p>\n'
+            f'<div><nav class="crumbs" aria-label="Brotkrümel">{crumb_html}</nav>\n<h1>{e(h1)}</h1>\n<p class="lead">{e(intro)}</p>\n<p class="lp-price">Preise ab <b>15 € pro m²</b>, Endpreis je nach Objekt</p>\n'
             f'<div class="ctas"><a class="btn btn-gold btn-lg" href="{offer}">{e(t["offer"])}</a>'
             f'<a class="btn btn-wa btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_ICON.format(s=22)}{e(t["waText"])}</a></div></div>\n'
             f'<div class="lp-ba"><figure><img src="{p}assets/img/{photo}-vorher.jpg" srcset="{p}assets/img/{photo}-vorher-klein.jpg 300w, {p}assets/img/{photo}-vorher.jpg 600w" sizes="(max-width:900px) 50vw, 300px" alt="{e(ALT_IMG["de"][0].format(label))}" width="600" height="800" fetchpriority="high"><figcaption>Vorher</figcaption></figure>'
