@@ -54,6 +54,7 @@
       if (S.apt) d.push(T.floorW + ' ' + (S.apt === 'more' ? (S.more || '13+') : (S.apt === '0' ? T.ground : S.apt)));
       if (S.lift) d.push(T.liftW + ': ' + (S.lift === 'ja' ? T.yes : T.no));
     }
+    if (val('rooms')) d.push(val('rooms') + ' ' + T.roomsW);
     if (S.park) d.push(T.parkW + ': ' + (S.park === 'ja' ? T.yes : T.no));
     return d.join(', ');
   }
@@ -105,6 +106,7 @@
 
   function validate() {
     if (S.step === 0 && !S.type) return T.errType;
+    if (S.step === 1) { var n = Number(val('rooms')); if (!(n >= 1 && n <= 99 && Math.round(n) === n)) return T.errRooms; }
     if (S.step === 2) {
       if (!val('name') || !val('phone') || !val('place')) return T.errContact;
       if (val('phone').replace(/[^0-9]/g, '').length < 6) return T.errPhone;
@@ -132,7 +134,7 @@
     if (b.classList.contains('geo-btn')) { locate(b); return; }
   });
   form.elements.more.addEventListener('input', function () { S.more = this.value; renderSummary(); });
-  ['name', 'phone', 'place', 'msg'].forEach(function (n) { form.elements[n].addEventListener('input', renderSummary); });
+  ['name', 'phone', 'place', 'msg', 'rooms'].forEach(function (n) { form.elements[n].addEventListener('input', renderSummary); });
 
   function locate(b) {
     if (!navigator.geolocation) { b.textContent = T.geoFail; return; }
@@ -169,7 +171,7 @@
     return {
       sprache: T.lang, objekt: S.type, etagen: S.floors,
       keller: S.ex[0], dachboden: S.ex[1], kellerabteil: S.ex[2], garage: S.ex[3], gartenhaus: S.ex[4], sonstige: S.ex[5],
-      wohnung_etage: S.apt === 'more' ? (S.more || '13+') : S.apt, aufzug: S.lift, parken: S.park,
+      wohnung_etage: S.apt === 'more' ? (S.more || '13+') : S.apt, aufzug: S.lift, parken: S.park, zimmer: val('rooms'),
       name: val('name'), telefon: val('phone'), adresse: val('place'), nachricht: val('msg'), lat: S.lat, lon: S.lon,
       termin: S.flex ? 'flexibel' : S.date, fotos_anzahl: S.photos.length, einwilligung: form.elements.consent.checked ? 'ja' : 'nein',
       zusammenfassung: details(), gesendet: new Date().toISOString(), dauer_ms: Date.now() - T0, website: form.elements.website.value

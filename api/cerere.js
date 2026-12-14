@@ -22,7 +22,7 @@ const RATE_MAX = 5, RATE_WINDOW_MS = 10 * 60 * 1000;
 const FIELDS = {
   sprache: 5, objekt: 20, etagen: 10, keller: 3, dachboden: 3, kellerabteil: 3, garage: 3, gartenhaus: 3, sonstige: 3,
   wohnung_etage: 10, aufzug: 10, parken: 10, name: 120, telefon: 40, adresse: 200, nachricht: 1000,
-  lat: 20, lon: 20, termin: 20, zusammenfassung: 600, gesendet: 40
+  lat: 20, lon: 20, termin: 20, zusammenfassung: 600, gesendet: 40, zimmer: 3
 };
 
 // Einfache Sperre pro IP (gilt je Server-Instanz; für harten Schutz zusätzlich eine Vercel-Firewall-Regel)
@@ -97,6 +97,13 @@ export async function POST(request) {
     if (!/^image\/(jpeg|png|webp)$/.test(v.type) || v.size > MAX_PHOTO_BYTES) continue;
     photos.push(v);
     if (photos.length >= MAX_PHOTOS) break;
+  }
+  // Zimmeranzahl in das Feld einfügen, das der n8n-Workflow schon in der Telegram-Nachricht zeigt
+  // (Haus: „Etaje: 2 · Camere: 10“, Wohnung: „Etaj: 3 · Camere: 4“) – so muss der Workflow nicht geändert werden.
+  const zimmer = data.zimmer.replace(/[^0-9]/g, '');
+  if (zimmer) {
+    if (data.objekt === 'haus') data.etagen = (data.etagen || '–') + ' · Camere: ' + zimmer;
+    else data.wohnung_etage = (data.wohnung_etage === '0' ? 'parter' : (data.wohnung_etage || '–')) + ' · Camere: ' + zimmer;
   }
   data.fotos_anzahl = String(photos.length);
   data.einwilligung = 'ja';
