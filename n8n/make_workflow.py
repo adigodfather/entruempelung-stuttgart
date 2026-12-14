@@ -44,7 +44,7 @@ const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const yn = (v) => v === 'ja' ? 'da' : v === 'nein' ? 'nu' : '–';
 const n = (k) => Number(d[k] || 0);
 const photoKeys = Object.keys(wh.binary || {}).filter((k) => /^foto_\d+$/.test(k))
-  .sort((a, b) => Number(a.split('_')[1]) - Number(b.split('_')[1])).slice(0, 10);
+  .sort((a, b) => Number(a.split('_')[1]) - Number(b.split('_')[1])).slice(0, 20);
 
 let cladire, detalii = [];
 if (obj === 'haus') {
@@ -119,8 +119,20 @@ return [{ json: { ids, msgIds, n: ids.length, caption: $('Poze câte una').first
 SPLIT_DEL = r"""// Un item pentru fiecare mesaj temporar
 return $input.first().json.msgIds.map((m) => ({ json: { messageId: String(m) } }));
 """
-BACK = r"""// Înapoi la un singur item cu lista de poze pentru album
-return [{ json: $('Adună ID-uri').first().json }];
+BACK = r"""// Albume: primul cu primele 10 poze, apoi restul câte 10 (limita Telegram), fiecare cu titlu „Restul pozelor de la cererea …”
+const all = $('Adună ID-uri').first().json;
+const v = $('Verifică datele').first().json;
+const cerere = v.row.nume + ' · ' + v.row.adresa + ' · ' + v.row.primit;
+const ids = all.ids, groups = Math.ceil(ids.length / 10), out = [];
+for (let g = 0; g < groups; g++) {
+  const part = ids.slice(g * 10, g * 10 + 10);
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const caption = g === 0
+    ? all.caption + (groups > 1 ? ' (1/' + groups + ')' : '')
+    : '📷 <b>Restul pozelor de la cererea</b> ' + esc(cerere) + ' (' + (g + 1) + '/' + groups + ')';
+  out.push({ json: { ids: part, n: part.length, caption } });
+}
+return out;
 """
 
 x = 0
@@ -157,17 +169,20 @@ node('Telegram: o poză', 'n8n-nodes-base.telegram', 1.2, {
     'additionalFields': {'caption': '={{ $json.caption }}', 'parse_mode': 'HTML'}}, [x + 1980, 400], credentials=CRED_TG)
 node('Telegram: urcă pozele (temporar)', 'n8n-nodes-base.telegram', 1.2, {
     'resource': 'message', 'operation': 'sendPhoto', 'chatId': CHAT, 'binaryData': True, 'binaryPropertyName': 'data',
-    'additionalFields': {'disable_notification': True}}, [x + 1980, 100], credentials=CRED_TG)
+    'additionalFields': {'disable_notification': True}}, [x + 1980, 100], credentials=CRED_TG, retryOnFail=True, maxTries=3, waitBetweenTries=5000)
 node('Adună ID-uri', 'n8n-nodes-base.code', 2, {'jsCode': COLLECT}, [x + 2200, 100])
 node('Mesaje temporare', 'n8n-nodes-base.code', 2, {'jsCode': SPLIT_DEL}, [x + 2420, 100])
 node('Telegram: șterge temporarele', 'n8n-nodes-base.telegram', 1.2, {
     'resource': 'message', 'operation': 'deleteMessage', 'chatId': CHAT, 'messageId': '={{ $json.messageId }}'},
     [x + 2640, 100], credentials=CRED_TG, onError='continueRegularOutput')
-node('Un singur item', 'n8n-nodes-base.code', 2, {'jsCode': BACK}, [x + 2860, 100])
+node('Albume de câte 10', 'n8n-nodes-base.code', 2, {'jsCode': BACK}, [x + 2860, 100])
 rules = []
-for k in range(2, 11):
+for k in range(1, 11):
     c = cond('={{ $json.n }}', 'number', 'equals', k)
     rules.append({'conditions': c, 'renameOutput': True, 'outputKey': f'{k} poze'})
+node('Telegram: o poză (rest)', 'n8n-nodes-base.telegram', 1.2, {
+    'resource': 'message', 'operation': 'sendPhoto', 'chatId': CHAT, 'binaryData': False, 'file': '={{ $json.ids[0] }}',
+    'additionalFields': {'caption': '={{ $json.caption }}', 'parse_mode': 'HTML'}}, [x + 3320, 800], credentials=CRED_TG, retryOnFail=True, maxTries=3, waitBetweenTries=5000)
 node('Câte poze?', 'n8n-nodes-base.switch', 3.2, {'rules': {'values': rules}, 'options': {}}, [x + 3080, 100])
 for k in range(2, 11):
     media = []
@@ -177,7 +192,7 @@ for k in range(2, 11):
         media.append(m)
     node(f'Album {k} poze', 'n8n-nodes-base.telegram', 1.2, {
         'resource': 'message', 'operation': 'sendMediaGroup', 'chatId': CHAT, 'media': {'media': media}, 'additionalFields': {}},
-        [x + 3320, -300 + (k - 2) * 110], credentials=CRED_TG)
+        [x + 3320, -300 + (10 - k) * 110], credentials=CRED_TG, retryOnFail=True, maxTries=3, waitBetweenTries=5000)
 
 link('Webhook', 'Setări'); link('Setări', 'Verifică datele'); link('Verifică datele', 'Date corecte?')
 link('Date corecte?', 'Telegram: mesaj', 0); link('Date corecte?', 'Răspuns: eroare', 1)
@@ -185,9 +200,10 @@ link('Telegram: mesaj', 'Salvează în Data Table'); link('Salvează în Data Ta
 link('Poze câte una', 'Mai multe poze?')
 link('Mai multe poze?', 'Telegram: urcă pozele (temporar)', 0); link('Mai multe poze?', 'Telegram: o poză', 1)
 link('Telegram: urcă pozele (temporar)', 'Adună ID-uri'); link('Adună ID-uri', 'Mesaje temporare')
-link('Mesaje temporare', 'Telegram: șterge temporarele'); link('Telegram: șterge temporarele', 'Un singur item')
-link('Un singur item', 'Câte poze?')
-for k in range(2, 11): link('Câte poze?', f'Album {k} poze', k - 2)
+link('Mesaje temporare', 'Telegram: șterge temporarele'); link('Telegram: șterge temporarele', 'Albume de câte 10')
+link('Albume de câte 10', 'Câte poze?')
+link('Câte poze?', 'Telegram: o poză (rest)', 0)
+for k in range(2, 11): link('Câte poze?', f'Album {k} poze', k - 1)
 
 # (Code-Knoten laufen im Modus „einmal für alle Items“)
 for n in nodes:

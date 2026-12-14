@@ -13,7 +13,7 @@
  * Lokal: Datei .env.local im Projektordner (steht in .gitignore). Online: Vercel → Project → Settings → Environment Variables.
  */
 
-const MAX_PHOTOS = 10;
+const MAX_PHOTOS = 20;
 const MAX_PHOTO_BYTES = 3 * 1024 * 1024;   // pro Foto (im Browser schon verkleinert)
 const MAX_BODY_BYTES = 4.5 * 1024 * 1024;  // Grenze von Vercel für Funktionen
 const MIN_FILL_MS = 4000;                   // schneller ausgefüllt = wahrscheinlich ein Bot
