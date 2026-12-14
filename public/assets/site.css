@@ -338,3 +338,10 @@ section.pad{padding:72px 0}
 /* Telefon: kompakter Kopf, Animation so groß wie möglich */
 @media (max-aspect-ratio:5/4){.hero-a .copy{padding-bottom:18px}}
 @media (max-width:760px){.hero-a h1{font-size:27px}.hero-a .copy{padding-top:16px}.phase{bottom:8px;gap:6px}.phase span{padding:6px 9px}}
+
+/* Monogramm ME vor dem Schriftzug */
+.logo:has(.logo-me){flex-direction:row;align-items:center;gap:10px}
+.logo-t{display:flex;flex-direction:column}
+.logo-me{height:38px;width:auto;display:block}
+.ftr .logo-me{height:40px}
+@media (max-width:760px){.logo-me{height:32px}.logo:has(.logo-me){gap:8px}}

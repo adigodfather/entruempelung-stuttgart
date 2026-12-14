@@ -158,7 +158,7 @@ def header(page, lang, targets, nav=True):
                f'<a href="{home}#leistungen">{e(t["navServices"])}</a><a href="{home}#gebiet">{e(t["navArea"])}</a></nav>') if nav else '<span class="spacer"></span>'
     return f'''<a class="skip" href="#inhalt">{e(m['skip'])}</a>
 <header class="hdr"><div class="wrap">
-<a class="logo" href="{home}" aria-label="{BRAND}"><span>Matthias</span><span>Entrümpelung</span></a>
+<a class="logo" href="{home}" aria-label="{BRAND}"><img class="logo-me" src="{rel(page, "")}assets/img/me-{"light" if THEME["name"] == "light" else "dark"}.png" width="160" height="85" alt=""><span class="logo-t"><span>Matthias</span><span>Entrümpelung</span></span></a>
 {navhtml}
 <span class="spacer-m"></span>
 {lang_switch(page, lang, targets)}
@@ -175,7 +175,7 @@ def footer(page, lang, offer_bar=True):
     bar = (f'<div class="mbar"><a class="btn btn-gold" href="{rel(page, PATHS[lang]["offer"])}">{e(t["offer"])}</a>'
            f'<a class="btn btn-wa" href="{WA}" target="_blank" rel="noopener">{WA_ICON.format(s=22)}<span>WhatsApp<b>{PHONE}</b></span></a></div>') if offer_bar else ''
     return f'''<footer class="ftr"><div class="wrap">
-<div><a class="logo" href="{home}"><span>Matthias</span><span>Entrümpelung</span></a><p class="co">{COMPANY}{"<br>" + DOMAIN if DOMAIN else ""}</p></div>
+<div><a class="logo" href="{home}"><img class="logo-me" src="{rel(page, "")}assets/img/me-dark.png" width="160" height="85" alt=""><span class="logo-t"><span>Matthias</span><span>Entrümpelung</span></span></a><p class="co">{COMPANY}{"<br>" + DOMAIN if DOMAIN else ""}</p></div>
 <div><p>WhatsApp / Tel.: <a href="{WA}" target="_blank" rel="noopener">{PHONE}</a></p><p>E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p><p>{ADDR1}</p><p>{e(t["open247"])}</p></div>
 <div class="links"><a href="{rel(page, LEGAL['imp'])}" hreflang="de">{e(m['imp'])}</a><a href="{rel(page, LEGAL['ds'])}" hreflang="de">{e(t['privacy'])}{m['legalNote']}</a><button type="button" class="ck-open">{e(c['settings'])}</button></div>
 </div></footer>

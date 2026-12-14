@@ -220,7 +220,14 @@
   var vdoor = R(vb, -4, -146, 12, 112, '#e2d6bd', { stroke: '#c9a24a', 'stroke-width': 2 });
   [40, 250].forEach(function (x) { C(vb, x, -26, 26, '#0a1222', { stroke: '#c9a24a', 'stroke-width': 5 }); C(vb, x, -26, 9, '#c9a24a'); });
   var vanLight = el('path', { d: 'M306 -66 l300 -40 v90z', fill: '#ffe7a8', opacity: .12 }, vb);
-  if (MOBILE) [vt, vt2].forEach(function (t) { t.setAttribute('x', -105); t.setAttribute('transform', 'scale(-1,1)'); });
+  // Monogramm ME links neben dem Schriftzug
+  var ME_SRC = (function () { var s = document.currentScript && document.currentScript.src; return s ? new URL('../img/me-light.png', s).href : 'assets/img/me-light.png'; })();
+  var vme = el('image', { href: ME_SRC, width: 58, height: 33, x: 12, y: -124 }, vb);
+  [vt, vt2].forEach(function (t) { t.setAttribute('x', 142); t.setAttribute('font-size', 19); });
+  if (MOBILE) {
+    [vt, vt2].forEach(function (t) { t.setAttribute('x', -68); t.setAttribute('transform', 'scale(-1,1)'); });
+    vme.setAttribute('x', -200); vme.setAttribute('transform', 'scale(-1,1)');
+  }
 
   // Team
   var people = [
