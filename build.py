@@ -93,17 +93,17 @@ MAP_T = {
 }
 META = {
     'de': {'title': 'Entrümpelung & Haushaltsauflösung Stuttgart | Matthias Entrümpelung',
-           'desc': 'Entrümpelung, Haushaltsauflösung, Keller- und Dachbodenräumung in Stuttgart und 150 km Umkreis. Schnelles Angebot per Formular oder WhatsApp.',
+           'desc': 'Entrümpelung, Haushaltsauflösung, Keller- und Dachbodenräumung in Stuttgart und 150 km Umkreis, ab 15 € pro m². Schnelles Angebot per Formular oder WhatsApp.',
            'otitle': 'Angebot für Entrümpelung in Stuttgart anfordern | Matthias Entrümpelung',
            'odesc': 'Kostenloses Angebot für Ihre Entrümpelung oder Haushaltsauflösung in Stuttgart und 150 km Umkreis: Objekt angeben, Wunschtermin wählen, Fotos senden.', 'skip': 'Zum Inhalt springen', 'menu': 'Menü',
            'lang': 'Sprache', 'imp': 'Impressum', 'legalNote': '', 'waShort': 'WhatsApp', 'callLabel': 'Anrufen'},
     'en': {'title': 'House clearance & household removal Stuttgart | Matthias Entrümpelung',
-           'desc': 'House clearance, household removal, basement and attic clearing in Stuttgart and within 150 km. Quick quote via form or WhatsApp.',
+           'desc': 'House clearance, household removal, basement and attic clearing in Stuttgart and within 150 km, from €15 per m². Quick quote via form or WhatsApp.',
            'otitle': 'Request a house clearance quote in Stuttgart | Matthias Entrümpelung',
            'odesc': 'Free quote for your house clearance in Stuttgart and within 150 km: describe the property, pick a date, send photos.', 'skip': 'Skip to content', 'menu': 'Menu',
            'lang': 'Language', 'imp': 'Legal notice (Impressum)', 'legalNote': ' (DE)', 'waShort': 'WhatsApp', 'callLabel': 'Call'},
     'ro': {'title': 'Debarasări și desființări de gospodării Stuttgart | Matthias Entrümpelung',
-           'desc': 'Debarasări, desființări de gospodării, golire de pivnițe și poduri în Stuttgart și pe o rază de 150 km. Ofertă rapidă prin formular sau WhatsApp.',
+           'desc': 'Debarasări, desființări de gospodării, golire de pivnițe și poduri în Stuttgart și pe o rază de 150 km, de la 15 € pe m². Ofertă rapidă prin formular sau WhatsApp.',
            'otitle': 'Ofertă pentru debarasare în Stuttgart | Matthias Entrümpelung',
            'odesc': 'Ofertă gratuită pentru debarasare sau desființare de gospodărie în Stuttgart și pe o rază de 150 km: descrieți imobilul, alegeți data, trimiteți poze.', 'skip': 'Sari la conținut', 'menu': 'Meniu',
            'lang': 'Limba', 'imp': 'Date firmă (Impressum)', 'legalNote': ' (DE)', 'waShort': 'WhatsApp', 'callLabel': 'Sună'},
@@ -248,6 +248,7 @@ def jsonld(lang):
         'description': META[lang]['desc'],
         'telephone': PHONE.replace(' ', ''),
         'email': EMAIL,
+        'priceRange': 'ab 15 € pro m²',
         'founder': {'@type': 'Person', 'name': 'Andrei Matei'},
         'address': {'@type': 'PostalAddress', 'streetAddress': 'Heuweg 8', 'postalCode': '71384',
                     'addressLocality': 'Weinstadt', 'addressRegion': 'Baden-Württemberg', 'addressCountry': 'DE'},
@@ -509,7 +510,7 @@ def lp_page(kind, item):
         crumbs = [('Startseite', ''), ('Einsatzgebiet', '#gebiet'), (f'Entrümpelung {n}', page)]
         title = f'Entrümpelung {n} & Haushaltsauflösung | Matthias Entrümpelung'
         desc = (f'Entrümpelung und Haushaltsauflösung in {n} ({item["kreis"]}): Wohnungen, Häuser, Keller und Garagen, '
-                f'besenrein übergeben. Rund um die Uhr erreichbar, Angebot per Foto.')
+                f'besenrein übergeben. Ab 15 € pro m², rund um die Uhr erreichbar, Angebot per Foto.')
         h1 = f'Entrümpelung in {n}'
         intro = item['text']
         photo = PAIRS[sum(map(ord, item['slug'])) % len(PAIRS)][0]
@@ -521,7 +522,7 @@ def lp_page(kind, item):
         (f'<a href="{p}{u}">{e(nm)}</a>' if i < len(crumbs) - 1 else f'<b aria-current="page">{e(nm)}</b>')
         for i, (nm, u) in enumerate(crumbs))
     hero = (f'<section class="lp-hero"><div class="wrap">\n'
-            f'<div><nav class="crumbs" aria-label="Brotkrümel">{crumb_html}</nav>\n<h1>{e(h1)}</h1>\n<p class="lead">{e(intro)}</p>\n'
+            f'<div><nav class="crumbs" aria-label="Brotkrümel">{crumb_html}</nav>\n<h1>{e(h1)}</h1>\n<p class="lead">{e(intro)}</p>\n<p class="lp-price">Preise ab <b>15 € pro m²</b>, größere Flächen günstiger</p>\n'
             f'<div class="ctas"><a class="btn btn-gold btn-lg" href="{offer}">{e(t["offer"])}</a>'
             f'<a class="btn btn-wa btn-lg" href="{WA}" target="_blank" rel="noopener">{WA_ICON.format(s=22)}{e(t["waText"])}</a></div></div>\n'
             f'<div class="lp-ba"><figure><img src="{p}assets/img/{photo}-vorher.jpg" srcset="{p}assets/img/{photo}-vorher-klein.jpg 300w, {p}assets/img/{photo}-vorher.jpg 600w" sizes="(max-width:900px) 50vw, 300px" alt="{e(ALT_IMG["de"][0].format(label))}" width="600" height="800" fetchpriority="high"><figcaption>Vorher</figcaption></figure>'
