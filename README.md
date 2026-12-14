@@ -40,4 +40,12 @@ Gesendete Felder: `sprache, objekt, etagen, keller, dachboden, kellerabteil, gar
 ## Veröffentlichung
 
 Bei jedem Push auf `main` veröffentlicht GitHub Actions den Ordner `public/` auf GitHub Pages.
-Die Seiten sind vorerst mit `noindex` markiert (keine Aufnahme bei Google), bis Impressum und SEO fertig sind.
+Hauptadresse ist **https://www.matthias-entruempelung.de** (Vercel). Die Kopie auf GitHub Pages und die Adresse `*.vercel.app` sind für Suchmaschinen gesperrt (`noindex`), damit es keinen doppelten Inhalt gibt.
+
+## SEO
+
+`build.py` erzeugt pro Seite Titel, Beschreibung, Canonical, `hreflang` (DE/EN/RO + x-default), Open Graph (Bild `assets/img/og-image.jpg`), strukturierte Daten (`LocalBusiness`, nur auf den Startseiten) sowie `sitemap.xml` und `robots.txt`.
+
+- Google Analytics: `GA_MEASUREMENT_ID=G-XXXXXXXXXX python3 build.py` (wird erst nach Zustimmung im Cookie-Hinweis geladen).
+- Search Console per HTML-Tag statt DNS: `GSC_VERIFY=<code> python3 build.py`.
+- Steuernummer kommt später ins Impressum (`build.py`, Funktion `legal_page`).
