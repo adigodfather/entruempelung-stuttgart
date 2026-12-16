@@ -166,7 +166,10 @@ def head(page, lang, title, desc, extra_css='', alt_key=None, robots='index, fol
 <meta property="og:image:alt" content="{e(OG_ALT[lang])}">
 <meta name="twitter:card" content="summary_large_image">
 {GSC_META}<meta name="theme-color" content="{'#ffffff' if THEME['name'] == 'light' else '#07090f'}">
-<link rel="icon" href="{p}assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{p}favicon.ico" sizes="48x48">
+<link rel="icon" href="{p}favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="{p}favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="{p}apple-touch-icon.png">
 <link rel="preload" href="{p}assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{p}assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{p}assets/site.css">
@@ -243,7 +246,7 @@ def jsonld(lang):
         'name': BRAND,
         'legalName': COMPANY,
         'url': f'{SITE_URL}/',
-        'logo': f'{SITE_URL}/assets/img/me-light.png',
+        'logo': f'{SITE_URL}/assets/img/logo-512.png',
         'image': [f'{SITE_URL}/assets/img/og-image.jpg'] + [f'{SITE_URL}/assets/img/{f[0]}-nachher.jpg' for f in PAIRS[:3]],
         'description': META[lang]['desc'],
         'telephone': PHONE.replace(' ', ''),
@@ -655,9 +658,6 @@ def legal_page(kind):
     return page, head(page, 'de', title + ' | Matthias Entrümpelung', desc, robots=robots) + body
 
 
-FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a1222"/><path d="M12 30 L32 13 L52 30" fill="none" stroke="#c9a24a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="32" y="55" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="28" fill="#f3ebdd">M</text></svg>'
-
-
 COOKIE = {
     'de': {'title': 'Cookies & Statistik', 'text': 'Mit Ihrer Zustimmung nutzen wir Google Analytics, um zu verstehen, wie unsere Website genutzt wird. Ohne Zustimmung werden keine Statistik-Cookies gesetzt. Sie können Ihre Wahl jederzeit unter „Cookie-Einstellungen“ ändern.', 'yes': 'Akzeptieren', 'no': 'Ablehnen', 'settings': 'Cookie-Einstellungen'},
     'en': {'title': 'Cookies & statistics', 'text': 'With your consent we use Google Analytics to understand how our website is used. Without consent no statistics cookies are set. You can change your choice at any time under “Cookie settings”.', 'yes': 'Accept', 'no': 'Decline', 'settings': 'Cookie settings'},
@@ -686,7 +686,6 @@ def main():
         f = OUT / path / 'index.html'
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(doc, encoding='utf-8')
-    (OUT / 'assets' / 'favicon.svg').write_text(FAVICON, encoding='utf-8')
     cfg = OUT / 'assets' / 'config.js'
     cur = cfg.read_text(encoding='utf-8') if cfg.exists() else ''
     def keep(name):

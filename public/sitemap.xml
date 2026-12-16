@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://www.matthias-entruempelung.de/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="de" href="https://www.matthias-entruempelung.de/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.matthias-entruempelung.de/en/"/>
@@ -11,7 +11,7 @@
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/en/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="de" href="https://www.matthias-entruempelung.de/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.matthias-entruempelung.de/en/"/>
@@ -20,7 +20,7 @@
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/ro/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="de" href="https://www.matthias-entruempelung.de/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.matthias-entruempelung.de/en/"/>
@@ -29,7 +29,7 @@
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/angebot/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="de" href="https://www.matthias-entruempelung.de/angebot/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.matthias-entruempelung.de/en/quote/"/>
@@ -38,7 +38,7 @@
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/en/quote/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="de" href="https://www.matthias-entruempelung.de/angebot/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.matthias-entruempelung.de/en/quote/"/>
@@ -47,7 +47,7 @@
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/ro/oferta/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="de" href="https://www.matthias-entruempelung.de/angebot/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.matthias-entruempelung.de/en/quote/"/>
@@ -56,162 +56,162 @@
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/leistungen/haushaltsaufloesung-stuttgart/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/leistungen/wohnungsaufloesung-stuttgart/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/leistungen/kellerentruempelung-stuttgart/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/leistungen/dachbodenentruempelung-stuttgart/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/leistungen/garagenentruempelung-stuttgart/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/leistungen/sperrmuell-moebel-entsorgung-stuttgart/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/leistungen/nachlass-entruempelung-stuttgart/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/weinstadt/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/waiblingen/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/fellbach/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/schorndorf/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/winnenden/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/backnang/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/esslingen/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/ludwigsburg/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/kornwestheim/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/remseck/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/boeblingen/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/sindelfingen/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/leonberg/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/leinfelden-echterdingen/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/filderstadt/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/ostfildern/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/nuertingen/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/kirchheim-teck/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/goeppingen/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/schwaebisch-gmuend/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/reutlingen/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/tuebingen/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/heilbronn/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/entruempelung/pforzheim/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.matthias-entruempelung.de/impressum/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.2</priority>
   </url>
 </urlset>
