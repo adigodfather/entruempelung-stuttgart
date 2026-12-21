@@ -11,6 +11,7 @@ Nur Python-Standardbibliothek, keine weiteren Abhängigkeiten.
 """
 import html
 import json
+import re
 import os
 from pathlib import Path
 import sys
@@ -488,6 +489,13 @@ def crumbs_ld(items):
         {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': f'{SITE_URL}/{u}'} for i, (n, u) in enumerate(items)]}
 
 
+def slugify(s):
+    """„Großheppach“ -> „grossheppach“ (für Anker und Adressen)."""
+    for a, z in (('ä', 'ae'), ('ö', 'oe'), ('ü', 'ue'), ('ß', 'ss')):
+        s = s.lower().replace(a, z)
+    return re.sub(r'[^a-z0-9]+', '-', s).strip('-')
+
+
 def km_from_base(ll):
     """Luftlinie in km von unserem Sitz in Weinstadt."""
     import math
@@ -513,10 +521,10 @@ def lp_page(kind, item):
         page = f'entruempelung/{item["slug"]}/'
         n = item['name']
         crumbs = [('Startseite', ''), ('Einsatzgebiet', '#gebiet'), (f'Entrümpelung {n}', page)]
-        title = f'Entrümpelung {n} & Haushaltsauflösung | Matthias Entrümpelung'
-        desc = (f'Entrümpelung und Haushaltsauflösung in {n} ({item["kreis"]}): Wohnungen, Häuser, Keller und Garagen, '
+        title = f'Haushaltsauflösung & Entrümpelung {n} | Matthias Entrümpelung'
+        desc = (f'Haushaltsauflösung und Entrümpelung in {n} ({item["kreis"]}): Wohnungen, Häuser, Keller und Garagen, '
                 f'besenrein übergeben. Ab 15 € pro m², rund um die Uhr erreichbar, Angebot per Foto.')
-        h1 = f'Entrümpelung in {n}'
+        h1 = f'Haushaltsauflösung und Entrümpelung in {n}'
         intro = item['text']
         photo = PAIRS[sum(map(ord, item['slug'])) % len(PAIRS)][0]
     p = rel(page, '')
@@ -539,7 +547,10 @@ def lp_page(kind, item):
                 + ''.join(f'<h2>{e(h)}</h2><p>{e(tx)}</p>' for h, tx in item['sections'])
                 + '<h2>Im Einsatz in Stuttgart und Umgebung</h2><p>Unser Sitz ist in Weinstadt. Wir arbeiten in allen Stuttgarter Stadtbezirken '
                 'und im Umkreis von 150 km, zum Beispiel in '
-                + ', '.join(f'<a href="{p}entruempelung/{c["slug"]}/">{e(c["name"])}</a>' for c in SC.CITIES[:12]) + ' und vielen weiteren Orten.</p>')
+                + ', '.join(f'<a href="{p}entruempelung/{c["slug"]}/">{e(c["name"])}</a>' for c in SC.CITIES[:12]) + ' und vielen weiteren Orten.</p>'
+                + ('<h2>Haushaltsauflösung in Ihrer Stadt</h2><ul class="chips cities">'
+                   + ''.join(f'<li><a href="{p}entruempelung/{c["slug"]}/">Haushaltsauflösung {e(c["name"])}</a></li>' for c in SC.CITIES)
+                   + '</ul>' if item['slug'] == 'haushaltsaufloesung-stuttgart' else ''))
         extra = [SC.FAQ['de'][1], SC.FAQ['de'][3]] if 'Was kostet' in item['faq'][-1][0] else [SC.FAQ['de'][0], SC.FAQ['de'][3]]
         faq_items = item['faq'] + extra
         side_h, side = 'Weitere Leistungen', svc_items
@@ -553,21 +564,28 @@ def lp_page(kind, item):
         dist = ('Hier ist unser Sitz, wir sind also in wenigen Minuten bei Ihnen.' if km < 3 else
                 f'Von unserem Sitz in Weinstadt sind es in Luftlinie etwa {km} km bis {n}.')
         near = [c for c in SC.CITIES if c['slug'] in item['near']]
-        main = (f'<h2>Entrümpelung und Haushaltsauflösung in {e(n)}</h2><p>{e(dist)} Wir räumen Wohnungen, Häuser, Keller, Dachböden und Garagen '
+        main = (f'<h2>Wohnungen, Häuser, Keller und Garagen in {e(n)}</h2><p>{e(dist)} Wir räumen Wohnungen, Häuser, Keller, Dachböden und Garagen '
                 f'im ganzen Gebiet von {e(n)} ({e(item["kreis"])}) und übergeben so, wie Sie es brauchen: besenrein, gereinigt oder gestrichen.</p>'
-                f'<h2>Das übernehmen wir in {e(n)}</h2><ul class="checks">'
+                + ''.join(f'<h2>{e(h)}</h2><p>{e(tx)}</p>' for h, tx in SC.LOCAL.get(item['slug'], []))
+                + (f'<h2>Haushaltsauflösung in allen Ortsteilen von {e(n)}</h2>'
+                   + ''.join(f'<h3 id="{slugify(o)}">Haushaltsauflösung und Entrümpelung in {e(o)}</h3><p>{e(tx)}</p>'
+                             for o, tx in SC.ORTSTEILE[item['slug']]) if item['slug'] in SC.ORTSTEILE else '')
+                + f'<h2>Das übernehmen wir in {e(n)}</h2><ul class="checks">'
                 + ''.join(f'<li><a href="{p}leistungen/{x["slug"]}/">{e(x["name"])}</a></li>' for x in SC.SERVICES)
                 + '<li>Rückbau, Bodenbeläge, Bauschutt</li><li>Reinigung, Streichen, Rasenmähen</li></ul>'
                 f'<h2>Zugang, Treppen und Parken</h2><p>{e(item["access"])}</p>'
-                f'<h2>Stadtteile von {e(n)}</h2><ul class="chips">' + ''.join(f'<li>{e(x)}</li>' for x in item['parts']) + '</ul>'
+                f'<h2>Stadtteile von {e(n)}</h2><ul class="chips">' + ''.join((f'<li><a href="#{slugify(x)}">{e(x)}</a></li>' if x in dict(SC.ORTSTEILE.get(item['slug'], [])) else f'<li>{e(x)}</li>')
+                          for x in item['parts']) + '</ul>'
                 f'<p>Wir kommen in alle Stadtteile von {e(n)} und in die umliegenden Gemeinden.</p>'
                 '<h2>In der Nähe</h2><p>Auch in ' + ', '.join(f'<a href="{p}entruempelung/{c["slug"]}/">{e(c["name"])}</a>' for c in near)
                 + f' und in <a href="{p}">Stuttgart</a> sind wir regelmäßig im Einsatz.</p>')
         faq_items = [
             (f'Entrümpeln Sie auch in {n}?', f'Ja. {n} liegt in unserem Einsatzgebiet. Wir kommen in alle Stadtteile, zum Beispiel {", ".join(item["parts"][:3])}.'),
+            (f'Was kostet eine Haushaltsauflösung in {n}?', 'Unsere Preise beginnen bei 15 € pro Quadratmeter. Der endgültige Preis hängt vom jeweiligen Objekt ab. '
+             'Schicken Sie uns Fotos per WhatsApp oder über das Formular, dann bekommen Sie ein unverbindliches Angebot.'),
             (f'Wie schnell können Sie in {n} sein?', 'Wir sind rund um die Uhr erreichbar und melden uns schnellstmöglich. '
              'Den Termin vereinbaren wir mit Ihnen, einen Wunschtermin können Sie direkt im Formular wählen.'),
-            SC.FAQ['de'][0], SC.FAQ['de'][3]]
+            SC.FAQ['de'][3]]
         side_h = 'Unsere Leistungen'
         side = ''.join(f'<li><a href="{p}leistungen/{x["slug"]}/">{e(x["name"])}</a></li>' for x in SC.SERVICES)
         svc_ld = {'@type': 'Service', 'name': f'Entrümpelung {n}', 'serviceType': 'Entrümpelung und Haushaltsauflösung', 'description': desc,

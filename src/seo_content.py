@@ -246,12 +246,17 @@ CITIES = [
      'parts': ['Innenstadt', 'Böckingen', 'Neckargartach', 'Sontheim', 'Frankenbach', 'Biberach', 'Horkheim', 'Klingenberg', 'Kirchhausen'],
      'text': 'Heilbronn am Neckar liegt nördlich von Stuttgart und ist über die A81 schnell erreichbar. Wir räumen Wohnungen und Häuser in der Innenstadt, in Böckingen, Sontheim, Neckargartach und allen weiteren Stadtteilen.',
      'access': 'In den großen Wohnanlagen in Heilbronn fragen wir vorab nach Aufzug und Parkplatz, damit die Räumung ohne Wartezeit klappt.',
-     'near': ['backnang', 'ludwigsburg', 'pforzheim', 'winnenden']},
+     'near': ['backnang', 'ludwigsburg', 'mosbach', 'pforzheim', 'winnenden']},
     {'slug': 'pforzheim', 'name': 'Pforzheim', 'kreis': 'Stadtkreis Pforzheim', 'll': (48.8922, 8.6946),
      'parts': ['Innenstadt', 'Brötzingen', 'Dillweißenstein', 'Eutingen', 'Huchenfeld', 'Würm', 'Büchenbronn'],
      'text': 'Pforzheim, die Goldstadt am Nordrand des Schwarzwalds, erreichen wir über die A8. Wir übernehmen Entrümpelungen in der Innenstadt, in Brötzingen, Eutingen, Dillweißenstein und den Höhenstadtteilen.',
      'access': 'Viele Pforzheimer Stadtteile liegen an steilen Hängen über Enz und Nagold. Treppen und lange Tragewege planen wir von Anfang an ein.',
      'near': ['leonberg', 'heilbronn', 'boeblingen', 'ludwigsburg']},
+    {'slug': 'mosbach', 'name': 'Mosbach', 'kreis': 'Neckar-Odenwald-Kreis', 'll': (49.3527, 9.1450),
+     'parts': ['Kernstadt', 'Neckarelz', 'Diedesheim', 'Waldstadt', 'Lohrbach', 'Nüstenbach', 'Reichenbuch', 'Sattelbach'],
+     'text': 'Mosbach, die Kreisstadt des Neckar-Odenwald-Kreises, liegt im Neckartal nördlich von Heilbronn und gehört zu unserem Einsatzgebiet im Umkreis von 150 km um Stuttgart. Wir übernehmen Haushaltsauflösungen und Entrümpelungen in der Fachwerk-Altstadt, in Neckarelz, Diedesheim, der Waldstadt und den Höhendörfern.',
+     'access': 'In der Mosbacher Altstadt stehen viele Fachwerkhäuser mit schmalen Treppen, Lohrbach, Sattelbach und Reichenbuch liegen oben auf dem Odenwald. Wir planen Tragewege und Anfahrt vorab, damit am Termin alles in einem Zug geräumt wird.',
+     'near': ['heilbronn', 'backnang', 'ludwigsburg']},
 ]
 
 # ---------------------------------------------------------------- Häufige Fragen (Startseite)
@@ -291,3 +296,80 @@ STUTTGART_BEZIRKE = ['Stuttgart-Mitte', 'Stuttgart-Nord', 'Stuttgart-Ost', 'Stut
                      'Birkach', 'Botnang', 'Degerloch', 'Feuerbach', 'Hedelfingen', 'Möhringen', 'Mühlhausen', 'Münster',
                      'Obertürkheim', 'Plieningen', 'Sillenbuch', 'Stammheim', 'Untertürkheim', 'Vaihingen', 'Wangen',
                      'Weilimdorf', 'Zuffenhausen']
+
+
+# ---------------------------------------------------------------- Zusätzliche lokale Texte (Orte mit den meisten Suchanfragen)
+# Pro Ort eigene Abschnitte (Überschrift, Text). Nur Ortskunde und unser Ablauf, keine Bewertungen oder Zusagen.
+LOCAL = {
+    'weinstadt': [
+        ('Haushaltsauflösung in Weinstadt: kurze Wege für uns und Sie',
+         'Weil wir in Weinstadt sitzen, können wir hier Termine besonders flexibel planen. Für eine Besichtigung oder eine kurzfristige Räumung sind wir schnell vor Ort. Das hilft vor allem bei Haushaltsauflösungen, bei denen eine Kündigungsfrist oder ein Übergabetermin mit dem Käufer feststeht.'),
+        ('Typische Objekte im Remstal',
+         'In Weinstadt räumen wir oft ältere Einfamilienhäuser mit Gewölbekeller, Dachboden und Scheune, ehemalige Weingärtnerhäuser in den Ortskernen und Wohnungen in den neueren Wohngebieten. Häufig kommt alles zusammen: Wohnräume, Keller, Garage und Gartenhaus. Wir räumen auf Wunsch das ganze Grundstück in einem Termin.'),
+    ],
+    'ludwigsburg': [
+        ('Haushaltsauflösung in Ludwigsburg',
+         'Rund um das Residenzschloss und in der Innenstadt stehen viele Altbauten mit hohen Räumen, schweren Möbeln und Kellerabteilen. In der Weststadt, Oststadt und im Schlösslesfeld räumen wir Wohnungen in Mehrfamilienhäusern, in Hoheneck, Neckarweihingen und Poppenweiler eher ganze Häuser mit Keller und Garage.'),
+        ('Wohnungsübergabe an Vermieter und Hausverwaltung',
+         'Ludwigsburg hat viele Mietwohnungen und durch die Hochschulen auch viele Wechsel bei Studierenden und jungen Familien. Wir räumen die Wohnung vor dem Übergabetermin leer und übergeben besenrein, gereinigt oder frisch gestrichen, je nachdem, was im Mietvertrag steht.'),
+    ],
+    'kornwestheim': [
+        ('Haushaltsauflösung in Kornwestheim',
+         'Kornwestheim ist dicht bebaut, mit vielen Mehrfamilienhäusern aus den 50er bis 70er Jahren und Wohnungen mit Kellerabteil und Garage. Bei einer Haushaltsauflösung räumen wir Wohnung, Kellerabteil und Garage zusammen, damit Sie alles an einem Tag an die Hausverwaltung übergeben können.'),
+        ('Vom Salamander-Areal bis Pattonville',
+         'Ob Wohnung in der Innenstadt rund um das Salamander-Areal, Reihenhaus im Westen der Stadt oder Haus in Pattonville an der Grenze zu Remseck: Wir kennen die Wege zwischen Stuttgart und Ludwigsburg und kommen mit dem Transporter in alle Wohngebiete.'),
+    ],
+    'reutlingen': [
+        ('Haushaltsauflösung in Reutlingen',
+         'Reutlingen ist groß und vielseitig: Altbauwohnungen in der Innenstadt, Wohnblöcke in Orschel-Hagen und Hohbuch, Einfamilienhäuser am Hang der Achalm und alte Bauernhäuser in Ortschaften wie Gönningen, Bronnweiler oder Mittelstadt. Für jede dieser Wohnformen planen wir Team und Transporter passend.'),
+        ('Von Weinstadt auf die Alb',
+         'Reutlingen liegt am südlichen Rand unseres engeren Einsatzgebiets. Damit sich die Anfahrt lohnt, planen wir den Termin so, dass wir die Räumung möglichst in einem Zug erledigen. Schicken Sie uns vorher Fotos von allen Räumen, auch von Keller und Dachboden, dann wissen wir genau, wie viele Leute und Fahrten nötig sind.'),
+    ],
+    'backnang': [
+        ('Haushaltsauflösung in Backnang',
+         'In der alten Gerberstadt Backnang stehen in der Altstadt rund um den Stadtturm viele ältere Häuser mit engen Treppen und tiefen Kellern. In den Ortsteilen wie Maubach, Heiningen, Waldrems, Steinbach oder Strümpelbach räumen wir häufig Einfamilienhäuser mit Garage, Werkstatt und Garten.'),
+        ('Schnell aus dem Remstal ins Murrtal',
+         'Von Weinstadt aus sind wir über Winnenden zügig in Backnang. Das macht auch Besichtigungen vor Ort einfach, wenn ein ganzes Haus geräumt werden muss und Fotos allein nicht reichen.'),
+    ],
+    'filderstadt': [
+        ('Haushaltsauflösung in Filderstadt',
+         'In den fünf Filderstädter Ortsteilen gibt es beides: alte Bauernhäuser mit Scheune und Gewölbekeller in den Ortskernen und Reihen- und Mehrfamilienhäuser in den neueren Wohngebieten. Bei einer Haushaltsauflösung räumen wir Haus, Nebengebäude und Garten in einem Termin.'),
+        ('Nah am Flughafen, gut erreichbar',
+         'Filderstadt liegt direkt am Stuttgarter Flughafen und an der B27. Wir erreichen Bernhausen, Sielmingen und Harthausen genauso gut wie Bonlanden und Plattenhardt am Rand des Schönbuchs.'),
+    ],
+    'waiblingen': [
+        ('Haushaltsauflösung in Waiblingen',
+         'Waiblingen ist unsere direkte Nachbarstadt. In der Altstadt an der Rems räumen wir Wohnungen in alten Fachwerk- und Bürgerhäusern, in Beinstein, Neustadt, Hegnach und Hohenacker vor allem Einfamilien- und Reihenhäuser mit Keller, Dachboden und Garage.'),
+        ('Auch kurzfristig vor Ort',
+         'Weil Waiblingen gleich neben Weinstadt liegt, können wir hier schnell zur Besichtigung kommen. Den Räumungstermin stimmen wir mit Ihnen und, wenn nötig, mit Vermieter, Käufer oder Hausverwaltung ab.'),
+    ],
+    'remseck': [
+        ('Haushaltsauflösung in Remseck',
+         'Remseck besteht aus mehreren früheren Dörfern zwischen Neckar und Rems. In den alten Ortskernen von Aldingen, Neckarrems oder Hochdorf stehen viele ältere Häuser mit Scheune und Keller, in Pattonville und den Neubaugebieten eher Reihenhäuser und Wohnungen. Wir räumen beides.'),
+        ('Zwischen Ludwigsburg und Waiblingen',
+         'Remseck liegt zwischen Ludwigsburg, Kornwestheim und Waiblingen und ist von Weinstadt aus schnell erreichbar. So können wir auch Besichtigungen vorab gut einplanen.'),
+    ],
+    'nuertingen': [
+        ('Haushaltsauflösung in Nürtingen',
+         'In der Nürtinger Altstadt am Neckar, in der Hölderlin aufgewachsen ist, stehen viele ältere Häuser mit steilen Treppen. In Roßdorf, Oberensingen, Zizishausen oder Hardt räumen wir eher Einfamilienhäuser und Wohnungen mit Keller und Garage.'),
+        ('Wohnungswechsel und Übergaben',
+         'Durch die Hochschule gibt es in Nürtingen viele kleinere Mietwohnungen mit häufigen Wechseln. Auch einzelne Zimmer, Kellerabteile oder ein paar Möbelstücke holen wir ab.'),
+    ],
+    'mosbach': [
+        ('Haushaltsauflösung in Mosbach',
+         'In Mosbach räumen wir Wohnungen in der Altstadt, Häuser in Neckarelz und Diedesheim am Neckar und Einfamilienhäuser in der Waldstadt. In den Höhendörfern wie Lohrbach oder Sattelbach sind es oft ältere Bauernhäuser mit Scheune, Stall und Dachboden, die wir komplett leer räumen.'),
+        ('Planung bei größerer Entfernung',
+         'Mosbach liegt weiter von unserem Sitz entfernt als die Orte rund um Stuttgart. Deshalb planen wir hier besonders genau: Mit Fotos aller Räume oder einer Besichtigung legen wir Team, Transporter und Termin so fest, dass die Räumung möglichst in einem Zug erledigt ist.'),
+    ],
+}
+
+# Ortsteile mit eigenem Abschnitt (Name, Text); Anker = slug des Ortsteils
+ORTSTEILE = {
+    'weinstadt': [
+        ('Beutelsbach', 'Beutelsbach mit der Stiftskirche gilt als Wiege Württembergs. Wir räumen hier Häuser im alten Ortskern, Wohnungen rund um das Rathaus und Häuser an den Weinberghängen.'),
+        ('Endersbach', 'Endersbach hat einen S-Bahn-Halt und viele Mehrfamilienhäuser. Wir räumen Wohnungen, Kellerabteile und Garagen, auch zusammen an einem Tag.'),
+        ('Großheppach', 'Großheppach liegt im Westen von Weinstadt, zwischen Rems und Weinbergen, an der Grenze zu Waiblingen und Korb. Wir übernehmen hier Haushaltsauflösungen, Entrümpelungen von Keller, Dachboden und Scheune und die Abholung von Sperrmüll.'),
+        ('Schnait', 'Schnait, der Geburtsort von Friedrich Silcher, liegt ruhig im Seitental. Viele Häuser haben Gewölbekeller, Scheune und steile Zufahrten. Das planen wir vorab ein.'),
+        ('Strümpfelbach', 'Strümpfelbach mit seinen Fachwerkhäusern liegt in einem Seitental am Schurwald. Enge Treppen und schmale Gassen sind hier normal, große Möbel bauen wir vor dem Tragen ab.'),
+    ],
+}

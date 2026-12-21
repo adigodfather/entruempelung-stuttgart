@@ -48,6 +48,6 @@ Hauptadresse ist **https://www.matthias-entruempelung.de** (Vercel). Die Kopie a
 
 - Google Analytics: `GA_MEASUREMENT_ID=G-XXXXXXXXXX python3 build.py` (wird erst nach Zustimmung im Cookie-Hinweis geladen).
 - Search Console per HTML-Tag statt DNS: `GSC_VERIFY=<code> python3 build.py`.
-- Unterseiten (nur Deutsch): 7 Leistungen unter `/leistungen/…/` und 24 Orte unter `/entruempelung/<ort>/`. Texte in `src/seo_content.py` (Leistungen, Orte, häufige Fragen), Aussehen in `src/lp.css`. Neue Stadt = neuer Eintrag in `CITIES`, dann `python3 build.py`.
+- Unterseiten (nur Deutsch): 7 Leistungen unter `/leistungen/…/` und 25 Orte unter `/entruempelung/<ort>/`. Texte in `src/seo_content.py` (Leistungen, Orte, häufige Fragen), Aussehen in `src/lp.css`. Neue Stadt = neuer Eintrag in `CITIES`, dann `python3 build.py`.
 - Häufige Fragen stehen auf der Startseite (DE/EN/RO) und auf jeder Unterseite, jeweils mit `FAQPage`-Daten.
 - Steuernummer kommt später ins Impressum (`build.py`, Funktion `legal_page`).
