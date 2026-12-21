@@ -383,6 +383,10 @@ def offer_page(lang):
     chips = lambda key, vals: f'<div class="chipset" data-key="{key}" role="group">' + ''.join(f'<button type="button" data-v="{v}" aria-pressed="false">{e(l)}</button>' for v, l in vals) + '</div>'
     yn = [('ja', t['yes']), ('nein', t['no'])]
     apt = [('0', t['ground'])] + [(str(i), str(i)) for i in range(1, 13)] + [('more', t['more'])]
+    def counter(k, label, start):
+        # gleicher +/- Zähler wie bei Keller, Garage usw. (keine Eingabe per Tastatur)
+        return (f'<div class="ex" data-k="{k}"><span>{e(label)}</span><span><button type="button" class="ex-dec" aria-label="− {e(label)}">−</button>'
+                f'<span class="ex-n" aria-live="polite">{start}</span><button type="button" class="ex-inc" aria-label="+ {e(label)}">+</button></span></div>')
     extras = ''.join(f'<div class="ex" data-i="{i}"><span>{e(x)}</span><span><button type="button" class="ex-dec" aria-label="− {e(x)}">−</button><span class="ex-n" aria-live="polite">0</span><button type="button" class="ex-inc" aria-label="+ {e(x)}">+</button></span></div>' for i, x in enumerate(t['extras']))
     bar = ''.join(f'<li><small>{i + 1}/5</small>{e(s)}</li>' for i, s in enumerate(t['steps']))
     wd = ''.join(f'<span>{e(w)}</span>' for w in t['wd'])
@@ -415,12 +419,12 @@ def offer_page(lang):
 <div data-show="wohnung">
 <h2>{e(t['fFloor'])}</h2>
 {chips('apt', apt)}
-<label class="more-wrap" hidden>{e(t['moreLabel'])}<input class="fld" type="number" name="more" min="13" max="60" inputmode="numeric"></label>
+<div class="more-wrap" hidden>{counter('more', t['moreLabel'], '13')}</div>
 <h2>{e(t['lift'])}</h2>
 {chips('lift', yn)}
 </div>
 <h2>{e(t['rooms'])}</h2>
-<input class="fld rooms" type="number" name="rooms" min="1" max="99" inputmode="numeric" placeholder="{e(t['roomsPh'])}" style="max-width:160px">
+<div class="ex-solo">{counter('rooms', t['roomsW'][:1].upper() + t['roomsW'][1:], '0')}</div>
 <h2>{e(t['park'])}</h2>
 {chips('park', yn)}
 </section>

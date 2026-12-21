@@ -72,12 +72,12 @@
 <div data-show="wohnung">
 <h2>La ce etaj este apartamentul?</h2>
 <div class="chipset" data-key="apt" role="group"><button type="button" data-v="0" aria-pressed="false">P</button><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="4" aria-pressed="false">4</button><button type="button" data-v="5" aria-pressed="false">5</button><button type="button" data-v="6" aria-pressed="false">6</button><button type="button" data-v="7" aria-pressed="false">7</button><button type="button" data-v="8" aria-pressed="false">8</button><button type="button" data-v="9" aria-pressed="false">9</button><button type="button" data-v="10" aria-pressed="false">10</button><button type="button" data-v="11" aria-pressed="false">11</button><button type="button" data-v="12" aria-pressed="false">12</button><button type="button" data-v="more" aria-pressed="false">Mai sus</button></div>
-<label class="more-wrap" hidden>Ce etaj?<input class="fld" type="number" name="more" min="13" max="60" inputmode="numeric"></label>
+<div class="more-wrap" hidden><div class="ex" data-k="more"><span>Ce etaj?</span><span><button type="button" class="ex-dec" aria-label="− Ce etaj?">−</button><span class="ex-n" aria-live="polite">13</span><button type="button" class="ex-inc" aria-label="+ Ce etaj?">+</button></span></div></div>
 <h2>Există lift?</h2>
 <div class="chipset" data-key="lift" role="group"><button type="button" data-v="ja" aria-pressed="false">Da</button><button type="button" data-v="nein" aria-pressed="false">Nu</button></div>
 </div>
 <h2>Câte camere are locuința?</h2>
-<input class="fld rooms" type="number" name="rooms" min="1" max="99" inputmode="numeric" placeholder="de ex. 4" style="max-width:160px">
+<div class="ex-solo"><div class="ex" data-k="rooms"><span>Camere</span><span><button type="button" class="ex-dec" aria-label="− Camere">−</button><span class="ex-n" aria-live="polite">0</span><button type="button" class="ex-inc" aria-label="+ Camere">+</button></span></div></div>
 <h2>Poate parca duba chiar în fața clădirii?</h2>
 <div class="chipset" data-key="park" role="group"><button type="button" data-v="ja" aria-pressed="false">Da</button><button type="button" data-v="nein" aria-pressed="false">Nu</button></div>
 </section>
