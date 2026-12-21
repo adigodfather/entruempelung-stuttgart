@@ -72,12 +72,12 @@
 <div data-show="wohnung">
 <h2>In welcher Etage liegt die Wohnung?</h2>
 <div class="chipset" data-key="apt" role="group"><button type="button" data-v="0" aria-pressed="false">EG</button><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="4" aria-pressed="false">4</button><button type="button" data-v="5" aria-pressed="false">5</button><button type="button" data-v="6" aria-pressed="false">6</button><button type="button" data-v="7" aria-pressed="false">7</button><button type="button" data-v="8" aria-pressed="false">8</button><button type="button" data-v="9" aria-pressed="false">9</button><button type="button" data-v="10" aria-pressed="false">10</button><button type="button" data-v="11" aria-pressed="false">11</button><button type="button" data-v="12" aria-pressed="false">12</button><button type="button" data-v="more" aria-pressed="false">Mehr</button></div>
-<label class="more-wrap" hidden>Welche Etage?<input class="fld" type="number" name="more" min="13" max="60" inputmode="numeric"></label>
+<div class="more-wrap" hidden><div class="ex" data-k="more"><span>Welche Etage?</span><span><button type="button" class="ex-dec" aria-label="− Welche Etage?">−</button><span class="ex-n" aria-live="polite">13</span><button type="button" class="ex-inc" aria-label="+ Welche Etage?">+</button></span></div></div>
 <h2>Gibt es einen Aufzug?</h2>
 <div class="chipset" data-key="lift" role="group"><button type="button" data-v="ja" aria-pressed="false">Ja</button><button type="button" data-v="nein" aria-pressed="false">Nein</button></div>
 </div>
 <h2>Wie viele Zimmer hat das Objekt?</h2>
-<input class="fld rooms" type="number" name="rooms" min="1" max="99" inputmode="numeric" placeholder="z. B. 4" style="max-width:160px">
+<div class="ex-solo"><div class="ex" data-k="rooms"><span>Zimmer</span><span><button type="button" class="ex-dec" aria-label="− Zimmer">−</button><span class="ex-n" aria-live="polite">0</span><button type="button" class="ex-inc" aria-label="+ Zimmer">+</button></span></div></div>
 <h2>Kann der Transporter direkt vor dem Haus parken?</h2>
 <div class="chipset" data-key="park" role="group"><button type="button" data-v="ja" aria-pressed="false">Ja</button><button type="button" data-v="nein" aria-pressed="false">Nein</button></div>
 </section>

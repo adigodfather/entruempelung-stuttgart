@@ -12,7 +12,7 @@
   var WA = '4917641682227';
   var MAX_PHOTOS = 25, MAX_MB = 150, T0 = Date.now();
   var BUDGET = 3.9 * 1048576; // alle Fotos zusammen (Server-Grenze 4,5 MB)
-  var S = { step: 0, type: '', floors: '', ex: [0, 0, 0, 0, 0, 0], apt: '', more: '', lift: '', park: '', date: '', flex: false, mo: 0, lat: '', lon: '', photos: [] };
+  var S = { step: 0, type: '', floors: '', ex: [0, 0, 0, 0, 0, 0], apt: '', more: 13, rooms: 0, lift: '', park: '', date: '', flex: false, mo: 0, lat: '', lon: '', photos: [] };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var errEl = $('.of-err'), back = $('.of-back'), fwd = $('.of-fwd');
@@ -30,7 +30,8 @@
     $$('.chipset').forEach(function (c) {
       $$('button', c).forEach(function (b) { b.setAttribute('aria-pressed', S[c.dataset.key] === b.dataset.v ? 'true' : 'false'); });
     });
-    $$('.ex').forEach(function (x, i) { $('.ex-n', x).textContent = S.ex[i]; x.classList.toggle('on', S.ex[i] > 0); });
+    $$('.ex[data-i]').forEach(function (x, i) { $('.ex-n', x).textContent = S.ex[i]; x.classList.toggle('on', S.ex[i] > 0); });
+    $$('.ex[data-k]').forEach(function (x) { var v = S[x.dataset.k]; $('.ex-n', x).textContent = v; x.classList.toggle('on', v > 0); });
     $('.more-wrap').hidden = S.apt !== 'more';
     $('.flex-btn').setAttribute('aria-pressed', S.flex ? 'true' : 'false');
     back.hidden = S.step === 0;
@@ -51,10 +52,10 @@
       S.ex.forEach(function (n, i) { if (n) d.push(n + '× ' + T.extras[i]); });
     }
     if (S.type === 'wohnung') {
-      if (S.apt) d.push(T.floorW + ' ' + (S.apt === 'more' ? (S.more || '13+') : (S.apt === '0' ? T.ground : S.apt)));
+      if (S.apt) d.push(T.floorW + ' ' + (S.apt === 'more' ? S.more : (S.apt === '0' ? T.ground : S.apt)));
       if (S.lift) d.push(T.liftW + ': ' + (S.lift === 'ja' ? T.yes : T.no));
     }
-    if (val('rooms')) d.push(val('rooms') + ' ' + T.roomsW);
+    if (S.rooms) d.push(S.rooms + ' ' + T.roomsW);
     if (S.park) d.push(T.parkW + ': ' + (S.park === 'ja' ? T.yes : T.no));
     return d.join(', ');
   }
@@ -106,7 +107,7 @@
 
   function validate() {
     if (S.step === 0 && !S.type) return T.errType;
-    if (S.step === 1) { var n = Number(val('rooms')); if (!(n >= 1 && n <= 99 && Math.round(n) === n)) return T.errRooms; }
+    if (S.step === 1) { if (!(S.rooms >= 1 && S.rooms <= 99)) return T.errRooms; }
     if (S.step === 2) {
       if (!val('name') || !val('phone') || !val('place')) return T.errContact;
       if (val('phone').replace(/[^0-9]/g, '').length < 6) return T.errPhone;
@@ -124,17 +125,19 @@
     if (!b) return;
     if (b.classList.contains('type')) { S.type = b.dataset.v; go(1); return; }
     var cs = b.closest('.chipset');
-    if (cs) { S[cs.dataset.key] = b.dataset.v; if (cs.dataset.key === 'apt' && b.dataset.v === 'more') setTimeout(function () { form.elements.more.focus(); }, 0); render(); setErr(''); return; }
+    if (cs) { S[cs.dataset.key] = b.dataset.v; render(); setErr(''); return; }
     var x = b.closest('.ex');
-    if (x) { var i = Number(x.dataset.i); S.ex[i] = Math.max(0, Math.min(20, S.ex[i] + (b.classList.contains('ex-inc') ? 1 : -1))); render(); return; }
+    // +/- Zähler: Extras (0–20), Zimmer (0–99), Etage ab 13 (13–60)
+    var LIM = { rooms: [0, 99], more: [13, 60] }, d = b.classList.contains('ex-inc') ? 1 : -1;
+    if (x && x.dataset.k) { var k = x.dataset.k; S[k] = Math.max(LIM[k][0], Math.min(LIM[k][1], S[k] + d)); if (k === 'rooms') setErr(''); render(); return; }
+    if (x) { var i = Number(x.dataset.i); S.ex[i] = Math.max(0, Math.min(20, S.ex[i] + d)); render(); return; }
     if (b.closest('.cal-d')) { S.date = b.dataset.k; S.flex = false; setErr(''); render(); return; }
     if (b.classList.contains('cal-prev')) { S.mo = Math.max(0, S.mo - 1); render(); return; }
     if (b.classList.contains('cal-next')) { S.mo = Math.min(11, S.mo + 1); render(); return; }
     if (b.classList.contains('flex-btn')) { S.flex = !S.flex; if (S.flex) S.date = ''; setErr(''); render(); return; }
     if (b.classList.contains('geo-btn')) { locate(b); return; }
   });
-  form.elements.more.addEventListener('input', function () { S.more = this.value; renderSummary(); });
-  ['name', 'phone', 'place', 'msg', 'rooms'].forEach(function (n) { form.elements[n].addEventListener('input', renderSummary); });
+  ['name', 'phone', 'place', 'msg'].forEach(function (n) { form.elements[n].addEventListener('input', renderSummary); });
 
   function locate(b) {
     if (!navigator.geolocation) { b.textContent = T.geoFail; return; }
@@ -171,7 +174,7 @@
     return {
       sprache: T.lang, objekt: S.type, etagen: S.floors,
       keller: S.ex[0], dachboden: S.ex[1], kellerabteil: S.ex[2], garage: S.ex[3], gartenhaus: S.ex[4], sonstige: S.ex[5],
-      wohnung_etage: S.apt === 'more' ? (S.more || '13+') : S.apt, aufzug: S.lift, parken: S.park, zimmer: val('rooms'),
+      wohnung_etage: S.apt === 'more' ? String(S.more) : S.apt, aufzug: S.lift, parken: S.park, zimmer: String(S.rooms),
       name: val('name'), telefon: val('phone'), adresse: val('place'), nachricht: val('msg'), lat: S.lat, lon: S.lon,
       termin: S.flex ? 'flexibel' : S.date, fotos_anzahl: S.photos.length, einwilligung: form.elements.consent.checked ? 'ja' : 'nein',
       zusammenfassung: details(), gesendet: new Date().toISOString(), dauer_ms: Date.now() - T0, website: form.elements.website.value
